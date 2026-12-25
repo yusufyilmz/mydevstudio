@@ -1,6 +1,6 @@
 ---
 name: using-mystudio-services
-description: "Use when an app needs an @mystudio/services export, a local helper looks redundant, or a switch breaks sign-in, request limits, body parsing, saved preferences, push delivery or billing webhooks. For domain policy, permissions and database changes use repo-development."
+description: "Use when an app needs an @mystudio/services export, when adding or debugging sign-in, session checks, request limits, a cache, body parsing, browser storage, a signed-in user cache, push notifications, checkout or billing webhooks, when a local helper looks redundant, or when a switch to the package breaks one of these. For domain policy, permissions and database changes use repo-development."
 ---
 
 # Use @mystudio/services in an app
@@ -21,16 +21,16 @@ For “can we reuse this?” return the public import, runtime, required peers, 
 
 ## Map
 
-The main entries. The [services catalog](references/CATALOG.md) lists the rest. Append each path to `@mystudio/services`.
+Every category, its main entries and its guide. Append each path to `@mystudio/services`. Open a guide only when the task needs its functions, options, results or a full example.
 
-| Need | Entry | Constraint |
-| --- | --- | --- |
-| Sign-in and identity | `/auth/handlers`, `/auth/server`, `/auth/session` | The app supplies its redirects and what happens after sign-in. |
-| Read bytes once | `/http` | `readBoundedBody` has no provider dependency. The caller parses or verifies. |
-| Meter requests | `/rate-limiter`, `/cache`, `/cache/memory` | The app owns the limits and keys. Memory is process-local. Redis uses `@upstash/redis`. |
-| Browser state | `/storage`, `/user` | Storage takes the app's keys. The user cache is display data only. |
-| Web Push | `/notifications/client`, `/notifications/worker`, `/notifications/server` | Browser registration, worker code and delivery stay separate. Keep `web-push` server-side. |
-| Billing | `/billing/handler`, `/billing/stripe` | Separate user requests from signed events. Keep Stripe server-side. |
+| Need | Entry | Constraint | Guide |
+| --- | --- | --- | --- |
+| Sign-in and identity | `/auth/handlers`, `/auth/server`, `/auth/session` | The app supplies its redirects and what happens after sign-in. | [Auth](references/auth.md) |
+| Read bytes once | `/http` | `readBoundedBody` has no provider dependency. The caller parses or verifies. | [Limits, cache and bodies](references/limits-and-cache.md) |
+| Meter requests | `/rate-limiter`, `/cache`, `/cache/memory` | The app owns the limits and keys. Memory is process-local. Redis uses `@upstash/redis`. | [Limits, cache and bodies](references/limits-and-cache.md) |
+| Browser state | `/storage`, `/user` | Storage takes the app's keys. The user cache is display data only. | [Storage and user](references/storage-and-user.md) |
+| Web Push | `/notifications/client`, `/notifications/worker`, `/notifications/server` | Browser registration, worker code and delivery stay separate. Keep `web-push` server-side. | [Notifications](references/notifications.md) |
+| Billing | `/billing/handler`, `/billing/stripe` | Separate user requests from signed events. Keep Stripe server-side. | [Billing](references/billing.md) |
 
 ## Choose the right export
 

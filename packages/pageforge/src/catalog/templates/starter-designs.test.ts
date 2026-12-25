@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { pageForgePageDraftSchema, visitPageForgeSectionIds } from "@internal/types/page";
 
+import { sectionName } from "../../document/pages/editor";
 import { starterArtwork, starterArtworkUrl } from "./starter-artwork";
 import { pageForgeStarters } from "./templates";
 
@@ -44,6 +45,10 @@ describe("starter designs", () => {
       expect(pageId.filter((value) => !pages.includes(value))).toEqual([]);
     },
   );
+
+  it.each(designed)("$name names every section for the section list", ({ design }) => {
+    expect(design.sections.map(sectionName)).not.toContain("Section");
+  });
 
   it("keeps ids unique across the pages of a starter", () => {
     const ids = designed.flatMap(({ design }) => design.sections.map(({ id }) => id));

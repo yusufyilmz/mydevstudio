@@ -22,7 +22,7 @@ Components import their own custom styles. Keep their CSS imports in the consumi
 
 Set `data-theme` and `data-mode` on the document root for global defaults. For example, `<html data-theme="platform" data-mode="light">` selects the light platform palette. Resolve a system preference to light or dark in the app. Add `data-brand` for a color override.
 
-Use `ThemeScopeProvider` from `@mystudio/ui/theme-scope` when a preview needs a different appearance. It writes attributes on its own element. Omitted values inherit from the surrounding scope. A child scope can change density without changing the document or a neighboring preview.
+Use `ThemeScopeProvider` from `@mystudio/ui/theme/providers` when a preview needs a different appearance. It writes attributes on its own element. Omitted values inherit from the surrounding scope. A child scope can change density without changing the document or a neighboring preview.
 
 ```tsx
 import type { ReactNode } from "react";

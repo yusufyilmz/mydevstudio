@@ -44,7 +44,7 @@ Do these in order. Each row is one session unless it says otherwise.
 | P3.6 | Finish the restaurant starter | `portfolio-starters.ts`, `templates.ts` in `catalog/templates` | You would show it on the homepage, desktop and phone |
 | P3.7 | Finish one portfolio starter | Same | Same |
 | P3.8 | Finish one services starter | Same | Same |
-| P3.9 | Hide starters below that standard | `retired-starters.ts` | The gallery shows only good ones. Old sites still open |
+| P3.9 | Hide starters below that standard | `pageForgeFinishedStarters` in `catalog/templates/templates.ts` | The gallery shows only good ones. Old sites still open |
 | P3.3 | Show large section previews in the site's theme | `SimpleSections.tsx` and its Add button | A preview is readable and matches the site |
 | P0.2 | Test create, edit, publish, update and withdraw on the deployed site. Needs approval | PFG-010, 117, 009, 081 | A visitor sees only the published version |
 | P5.9 | Ask AI for a whole page | `page-assistant.ts` | One preview, one undo |
@@ -194,6 +194,14 @@ Add an optional `description` to `selected`. When it is present, the request edi
 - Keep the revision check and conflict dialog. Saving never overwrites a newer version.
 - Migrations, real AI calls, contacting customers, publishing and payment each need the owner's approval.
 
+### Findings: starters and ready sections (25 December 2026)
+
+- Finished designs: `olive-ember.ts`, `alex-rivera.ts` and `brightline.ts` in `packages/pageforge/src/catalog/templates`, built with `design-kit.ts`. Give a section without a title a `name`, or the section list shows "Section".
+- `save-starter-designs.ts` in `apps/devstudio/src/lib/pageforge/site-builder` copies the sample pictures into the new site. It runs only in the simple flow.
+- Only the simple Create site screen hides other starters. The detailed gallery still lists all of them.
+- `ready-sections.ts` reuses starter rows, so a better starter also improves Add section.
+- Still for the owner: judge P3.6–P3.8 on desktop and phone, and confirm the artwork rights (PFG-127).
+
 ## Execution checklist
 
 A task with smaller parts listed under it is ticked when those parts are done.
@@ -216,8 +224,8 @@ A task with smaller parts listed under it is ticked when those parts are done.
 - [ ] **P3.6** Finish the restaurant starter.
 - [ ] **P3.7** Finish one portfolio starter.
 - [ ] **P3.8** Finish one services starter.
-- [ ] **P3.9** Hide starters below that standard.
-- [ ] **P3.3** Show large section previews in the site's theme. PFG-173
+- [x] **P3.9** Hide starters below that standard.
+- [x] **P3.3** Show large section previews in the site's theme. PFG-173
 - [x] **P4.1** Add the provider interface and the recipe format. PFG-021
 - [x] **P4.2** Write the design guide and tag the references. PFG-021
 - [ ] **P4.3** Build the 20-brief test set and compare models. PFG-022

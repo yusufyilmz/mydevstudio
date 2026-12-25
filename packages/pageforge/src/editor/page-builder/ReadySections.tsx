@@ -86,7 +86,7 @@ export function ReadySections({
                     document: { ...design.document, theme: page.document.theme },
                   }}
                   embedded
-                  hrefForPage={() => undefined}
+                  hrefForPage={(id) => (id in navigationLabels || id === pageId ? "#" : undefined)}
                   navigationLabels={{ ...navigationLabels, [pageId]: page.document.title }}
                   ownerPreview
                   pageId={pageId}

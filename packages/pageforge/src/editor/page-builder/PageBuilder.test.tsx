@@ -1139,6 +1139,8 @@ describe("the simple editor", () => {
     expect(preview?.querySelector("[data-theme=dark], .dark, [data-mode=dark]")).toBeTruthy();
     expect(preview?.textContent).toContain("What we fix");
     expect(preview?.textContent).not.toContain("Dining");
+    const closing = dialog.querySelector("[data-ready-section=closing]");
+    expect(closing?.textContent).toContain("Start a conversation");
     // Only a site with photos can fill these.
     expect(dialog.querySelector("[data-ready-section=projects]")).toBeNull();
     expect(dialog.textContent).toContain("Add a photo to your site");

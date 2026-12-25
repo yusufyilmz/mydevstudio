@@ -85,7 +85,8 @@ export function checkFile(
   const parts = file.split("/");
   const depth = sourceDepth(file, sourceRoots);
   if (depth < 0 || !extension.test(file)) return issues;
-  const app = parts[depth] === "app" && parts[0] === "apps";
+  // A Next.js app lives in apps/<name>/src/app or, in a single-app repository, in src/app.
+  const app = parts[depth] === "app" && (parts[0] === "apps" || depth === 1);
   for (const folder of parts.slice(depth, -1)) {
     const routeSegment =
       app && /^(?:\[.*\]|\(.*\)|@.+|_.*|[a-z0-9-]+(?:\.[a-z0-9-]+)+)$/.test(folder);

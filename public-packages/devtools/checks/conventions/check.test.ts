@@ -23,6 +23,17 @@ describe("conventions", () => {
   it("allows framework names", () => {
     expect(checkFile("apps/site/src/app/[id]/page.tsx", files, true)).toEqual([]);
   });
+  it("allows framework names in an app at the repository root", () => {
+    for (const file of [
+      "src/app/[locale]/(shop)/[...rest]/page.tsx",
+      "src/app/[locale]/@header/default.tsx",
+      "src/app/events/calendar.ics/route.ts",
+    ])
+      expect(checkFile(file, files, file.endsWith("x"))).toEqual([]);
+    expect(checkFile("src/app/[locale]/Bad_Name.ts", files, false)).toHaveLength(1);
+    expect(checkFile("src/features/[id]/page.tsx", files, true)).toHaveLength(2);
+    expect(checkFile("packages/ui/src/app/[id]/page.tsx", files, true)).toHaveLength(2);
+  });
   it("checks files under a listed source root that has no src folder", () => {
     const rules = (file: string) =>
       checkFile(file, files, false, false, ["tools/kit"]).map((issue) => issue.rule);

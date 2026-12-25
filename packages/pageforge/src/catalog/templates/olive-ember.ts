@@ -32,7 +32,10 @@ export function oliveEmberHome(): PageForgePageDraft {
   const kit = designKit(40);
   const visit = (label: string, title: string, body: string) =>
     kit.card(title, { body, card: quiet, description: label });
-  kit.row({ backgroundAssetId: starterArtwork.oliveTable.id, minHeight: 440, width: "bleed" }, {});
+  kit.row(
+    { backgroundAssetId: starterArtwork.oliveTable.id, minHeight: 440, width: "bleed" },
+    { name: "Cover photo" },
+  );
   kit.row(
     {},
     {
@@ -50,7 +53,10 @@ export function oliveEmberHome(): PageForgePageDraft {
   );
   kit.row(
     { gap: "none", leftPercent: 44, width: "bleed" },
-    { content: [kit.picture(starterArtwork.oliveDish, "Charred plums and cream on a plate")] },
+    {
+      content: [kit.picture(starterArtwork.oliveDish, "Charred plums and cream on a plate")],
+      name: "Dish photo",
+    },
     dishes(
       [
         {
@@ -79,7 +85,10 @@ export function oliveEmberHome(): PageForgePageDraft {
         variant: "display-sm",
       },
     },
-    { content: [kit.picture(starterArtwork.oliveHearth, "A fire burning in a brick oven")] },
+    {
+      content: [kit.picture(starterArtwork.oliveHearth, "A fire burning in a brick oven")],
+      name: "Hearth photo",
+    },
   );
   kit.row(
     {},
@@ -141,6 +150,9 @@ export function oliveEmberMenu(): PageForgePageDraft {
       },
     ]),
   );
-  kit.row({ backgroundAssetId: starterArtwork.oliveHearth.id, minHeight: 360, width: "bleed" }, {});
+  kit.row(
+    { backgroundAssetId: starterArtwork.oliveHearth.id, minHeight: 360, width: "bleed" },
+    { name: "Hearth photo" },
+  );
   return kit.page("Menu", { theme });
 }

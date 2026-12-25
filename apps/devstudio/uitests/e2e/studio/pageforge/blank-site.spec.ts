@@ -994,7 +994,9 @@ for (const starter of [...pilots.slice(0, 1), ...expansion.slice(0, 1)]) {
     await expect(page).toHaveURL(/\/studio\/sites\/[a-f0-9-]+$/);
     await page.getByRole("link", { name: "Review publication" }).click();
     await allowFixturePages(page);
-    await expect(page.getByText(/Unedited starter content/)).toBeVisible();
+    await expect(
+      page.getByRole("paragraph").filter({ hasText: "Unedited starter content" }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Publish reviewed draft" }).click();
     await expect(page.getByRole("main").getByRole("status")).toContainText("is live");
     const visitor = await browser.newContext({

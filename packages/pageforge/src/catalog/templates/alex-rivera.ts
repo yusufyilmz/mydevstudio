@@ -145,7 +145,7 @@ export function alexRiveraContact(): PageForgePageDraft {
         variant: "display-sm",
       },
     },
-    { content: [kit.text("", { inquiry: {} })] },
+    { content: [kit.text("", { inquiry: {} })], name: "Contact form" },
   );
   return kit.page("Contact");
 }

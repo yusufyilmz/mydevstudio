@@ -93,7 +93,7 @@
     button,
     [role="dialog"],
     [role="menu"],
-    [data-slot="card"],
+    [data-slot="card"]:not(.bg-transparent),
     [data-slot="button"],
     [data-slot="input"]
   ).shadow-none {

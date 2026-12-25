@@ -8,20 +8,9 @@ For any app that installs `@mystudio/ui`, inside or outside this repository. Adj
 
 ## Set up the app once
 
-The root layout wraps every page in the providers and the frame. The app's own providers, such as its locale, go around them.
-
-```tsx
-import { PageLayout, PageProviders } from "@mystudio/ui/page-shell";
-
-<PageProviders store={themeStore}>
-  <PageLayout footer={footer} header={header} lang={locale} skipLabel={labels.skip}>
-    {children}
-  </PageLayout>
-</PageProviders>;
-```
+The root layout wraps every page in the providers and the frame. Follow [app layout](../references/app-layout.md) for a complete example and every prop. If the app already has this, skip to the page.
 
 - `PageLayout` renders `html`, `body`, the skip link and the only `<main>`. No layout or page renders another.
-- When URLs need different headers or footers, pass them from parallel route slots.
 - A page that brings its own skip link hides the app's. A workspace that only previews such a page marks its wrapper with `data-keep-skip-link`.
 
 ## Build a page
