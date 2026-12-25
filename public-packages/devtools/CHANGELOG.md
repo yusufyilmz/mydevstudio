@@ -1,5 +1,14 @@
 # @mystudio/devtools
 
+## 2.5.1
+
+### Patch Changes
+
+- 25f3e47: The `developing-page` skill now explains how to build an app layout, every `PageProviders` and `PageLayout` prop, and how to pass backgrounds and effects.
+- 25f3e47: `devtools check conventions` now accepts Next.js route folders and file names in an app at the repository root (`src/app`).
+- 25f3e47: The `using-mystudio-services` skill now has a guide for each area: sign-in, billing, request limits and cache, browser storage and notifications. Each lists the functions, options, results and a full example.
+- 25f3e47: The `using-mystudio-ui` skill now explains every component category, the card and button variants, section, layout and typography components, and how the theme works. It also names the right import paths for the theme provider and scope.
+
 ## 2.5.0
 
 ### Minor Changes

@@ -1,5 +1,12 @@
 # @mystudio/ui
 
+## 5.2.1
+
+### Patch Changes
+
+- 25f3e47: Remove the resting shadow from ghost cards.
+- 25f3e47: The styling guide now names the right import path for `ThemeScopeProvider`.
+
 ## 5.2.0
 
 ### Minor Changes
