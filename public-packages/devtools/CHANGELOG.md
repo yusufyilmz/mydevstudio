@@ -1,5 +1,11 @@
 # @mystudio/devtools
 
+## 2.6.1
+
+### Patch Changes
+
+- 8edd85a: Accept Next.js intercepting route folders, such as `(.)sign-in`, in the conventions check.
+
 ## 2.6.0
 
 ### Minor Changes
