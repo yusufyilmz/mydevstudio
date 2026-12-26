@@ -55,6 +55,38 @@ function openReview(overrides: Partial<PageForgeReview> = {}, result?: string) {
 describe("Release review", () => {
   afterEach(cleanup);
 
+  it("warns about an unedited sample footer only while there is one", () => {
+    const warning = /footer still shows sample details/;
+    openReview({ sampleFooter: true });
+    expect(screen.getByText(warning)).toBeTruthy();
+    cleanup();
+    openReview({ sampleFooter: false });
+    expect(screen.queryByText(warning)).toBeNull();
+    cleanup();
+    // A database without the new migration sends no flag.
+    openReview();
+    expect(screen.queryByText(warning)).toBeNull();
+  });
+
+  it("lists what to fix under the page it belongs to", () => {
+    render(
+      <ReleaseReviewView
+        change={async () => {}}
+        checks={{ menu: ["imageDescription", "placeholder"] }}
+        review={review}
+        siteId="olive"
+      />,
+    );
+    const rows = screen.getAllByRole("listitem");
+    const row = (title: string) => rows.find((item) => within(item).queryByText(title));
+    expect(row("Menu")?.textContent).toContain("Add a short description to each picture.");
+    expect(row("Menu")?.textContent).toContain("Replace the sample address or filler text.");
+    expect(row("Home")?.textContent).not.toContain("picture");
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Publish reviewed draft" }).disabled,
+    ).toBe(false);
+  });
+
   it("keeps withdrawal available while page access cannot be verified", () => {
     const publish = openReview({
       history: [...review.history, { createdAt: "2026-12-19", id: "previous", number: 1 }],

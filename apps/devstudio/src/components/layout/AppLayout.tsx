@@ -9,7 +9,6 @@ import { themeBootstrapScript } from "@mystudio/ui/theme/document";
 import { themeStorage } from "../../lib/account/theme-storage";
 import { getRouteAppearance } from "../../lib/site/site-paths";
 import { PageProviders } from "../../providers/page/PageProviders";
-import { EmbeddedDocument } from "../embedded-document";
 import type { AppLayoutProps } from "./types";
 
 const portfolioAnchor = (index: number) => `page-section-${index}`;
@@ -25,7 +24,6 @@ export function AppLayout({
   defaultTheme: serverTheme,
   defaultMode: serverMode = "light",
   documentLanguage,
-  embed = false,
   footer,
   header,
   locale,
@@ -37,37 +35,11 @@ export function AppLayout({
   const pathname = usePathname();
   // The root layout stays mounted during navigation. Server defaults only belong to the initial URL.
   const [initialPathname] = useState(pathname);
-  const { defaultMode, defaultTheme } =
-    !embed && customDomain
-      ? { defaultMode: "light" as const, defaultTheme: undefined }
-      : !embed && pathname && pathname !== initialPathname
-        ? getRouteAppearance(pathname)
-        : { defaultMode: serverMode, defaultTheme: serverTheme };
-  const frame = { companion, footer, header, pointer: { circle: true }, skipLabel };
-  const providers = {
-    accent: appearance.accent,
-    defaultMode,
-    locale,
-    portfolioTheme,
-    request,
-  };
-  if (embed) {
-    return (
-      <EmbeddedDocument
-        appearance={appearance}
-        bodyClassName={bodyClassName}
-        documentLanguage={documentLanguage}
-        portfolioTheme={portfolioTheme}
-      >
-        <PageProviders {...providers} defaultTheme={defaultTheme}>
-          <PageLayout {...frame} embed lang={documentLanguage}>
-            {children}
-          </PageLayout>
-        </PageProviders>
-      </EmbeddedDocument>
-    );
-  }
-
+  const { defaultMode, defaultTheme } = customDomain
+    ? { defaultMode: "light" as const, defaultTheme: undefined }
+    : pathname && pathname !== initialPathname
+      ? getRouteAppearance(pathname)
+      : { defaultMode: serverMode, defaultTheme: serverTheme };
   const initialMode = accountTheme?.activeMode;
   const initialDark =
     (initialMode === "light" || initialMode === "dark" ? initialMode : defaultMode) === "dark";
@@ -79,9 +51,15 @@ export function AppLayout({
   }).replace(/</g, "\\u003c");
 
   return (
-    <PageProviders {...providers} defaultTheme={defaultTheme ?? null}>
+    <PageProviders
+      accent={appearance.accent}
+      defaultMode={defaultMode}
+      defaultTheme={defaultTheme ?? null}
+      locale={locale}
+      portfolioTheme={portfolioTheme}
+      request={request}
+    >
       <PageLayout
-        {...frame}
         attributes={{
           "data-accent": appearance.accent,
           "data-platform": "mydevstudio",
@@ -93,9 +71,14 @@ export function AppLayout({
           .filter(Boolean)
           .join(" ")}
         bootScript={themeScript}
+        companion={companion}
+        footer={footer}
+        header={header}
         lang={documentLanguage}
         mode={initialDark ? "dark" : "light"}
         navigator={{ getFallbackId: portfolioAnchor }}
+        pointer={{ circle: true }}
+        skipLabel={skipLabel}
         structuredData={structuredData}
       >
         {children}

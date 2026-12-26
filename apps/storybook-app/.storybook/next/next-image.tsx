@@ -4,11 +4,13 @@ type ImageSource = string | { src: string };
 
 export default function Image({
   alt,
+  preload: _preload,
   src,
   unoptimized: _unoptimized,
   ...props
 }: Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
   alt: string;
+  preload?: boolean;
   src: ImageSource;
   unoptimized?: boolean;
 }) {

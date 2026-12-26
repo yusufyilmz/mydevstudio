@@ -43,7 +43,7 @@ const receipt = z.strictObject({
   registryVersion: z.literal(sectionCapabilities.version),
   schemaVersion: z.literal(sectionCapabilities.schemaVersion),
   sourceDigest: z.string(),
-  // Creation assigns fresh IDs once. Only the server-generated draft is replayable.
+  // New sections get fresh IDs once. Only the server-generated ones are replayable.
   start: pageForgePageDraftSchema.optional(),
 });
 
@@ -104,10 +104,15 @@ export async function proposePageLayout(scope: Scope, raw: unknown): Promise<Pag
   return runStudioOperation(
     { accountId: user.id, requestId: input.requestId, resourceId: profile.id, signal },
     async () => {
-      const output = await new PageForgeProposalModel().pageLayout(prompt, outline, signal);
+      const output = await new PageForgeProposalModel().pageLayout(
+        prompt,
+        outline,
+        signal,
+        !input.rowId,
+      );
       const latest = await currentPage(target, input.revision);
       if (digest(latest.source) !== digest(source)) changed();
-      const { before, after, plan } = reviewPageLayout(latest.source, input.rowId, output);
+      const { before, after, plan, start } = reviewPageLayout(latest.source, input.rowId, output);
       checkPageResources(after, latest.resources);
       const ticket = sealAssistantTicket(
         receipt.parse({
@@ -120,7 +125,7 @@ export async function proposePageLayout(scope: Scope, raw: unknown): Promise<Pag
           registryVersion: sectionCapabilities.version,
           schemaVersion: sectionCapabilities.schemaVersion,
           sourceDigest: digest(before),
-          start: plan.kind === "page-create" ? after : undefined,
+          start,
         }),
         key,
         purpose,

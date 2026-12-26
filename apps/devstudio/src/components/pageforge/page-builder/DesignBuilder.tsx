@@ -22,6 +22,7 @@ type Props = Pick<
   | "save"
   | "assets"
   | "collections"
+  | "describePhoto"
   | "pageAssistant"
   | "sectionAssistant"
 > & {

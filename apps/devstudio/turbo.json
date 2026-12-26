@@ -9,6 +9,7 @@
         "CI",
         "GOOGLE_PROFILE_CLIENT_ID",
         "NODE_ENV",
+        "PAGEFORGE_AI_PHOTOS",
         "PAGEFORGE_BUILDER",
         "REDIS_TOKEN",
         "REDIS_URL",

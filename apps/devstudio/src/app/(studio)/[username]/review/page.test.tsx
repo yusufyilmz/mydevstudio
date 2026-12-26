@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/actions/chat/actions", () => ({ handleSubmitReviewAction: vi.fn() }));
 
-import ReviewsRedirect from "@/app/studio/reviews/page";
+import ReviewsRedirect from "@/app/(studio-internal)/studio/reviews/page";
 
 import PortfolioReviewPage from "./page";
 

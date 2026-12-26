@@ -9,6 +9,8 @@ import { StudioPage } from "@mystudio/ui/studio";
 
 import { pagePath, publicSitePath, releasePath, sitePath } from "@/lib/pageforge/routes";
 
+import { TranslatePage, type TranslationActions } from "./TranslatePage";
+
 type Source = Pick<
   PageForgeReview["pages"][number],
   "id" | "title" | "slug" | "audience" | "included"
@@ -74,6 +76,7 @@ export function SiteLanguages({
   saved,
   settings,
   siteId,
+  translate,
 }: {
   action: (form: FormData) => Promise<void>;
   error?: string;
@@ -83,6 +86,7 @@ export function SiteLanguages({
   saved?: string;
   settings: PageForgeSettings;
   siteId: string;
+  translate?: TranslationActions;
 }) {
   const labels = getMessages(locale).studio.languages;
   const primary = settings.language ?? "en";
@@ -190,6 +194,15 @@ export function SiteLanguages({
                     </Badge>
                   </div>
                   {pair && unlink(pair)}
+                  {!pair && translate && (
+                    <TranslatePage
+                      actions={translate}
+                      labels={labels.ai}
+                      language={alternate}
+                      siteId={siteId}
+                      source={source}
+                    />
+                  )}
                 </li>
               );
             })}

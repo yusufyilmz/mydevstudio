@@ -8,12 +8,12 @@ import { LocaleProvider, useLocale } from "@internal/config/i18n/react";
 import { AgentCompanion } from "@mystudio/ui/agent-companion";
 import { AppearanceOptions, CompanionSettings } from "@mystudio/ui/appearance";
 import { Dialog, DialogContent } from "@mystudio/ui/dialog";
+import { PageLayout } from "@mystudio/ui/page-shell";
 import { useThemeControls } from "@mystudio/ui/theme/providers";
 import { useToast } from "@mystudio/ui/toast";
 
 import { themeStore } from "@/stores/theme-store";
 
-import { AppLayout } from "../../components/layout/AppLayout";
 import { PageProviders } from "./PageProviders";
 
 function LocaleLabel({ name }: { name: string }) {
@@ -129,11 +129,13 @@ describe("PageProviders", () => {
     expect(root.dataset.spacing).toBeUndefined();
   });
 
-  it("shows one toast for a notification in the app layout and dismisses it", () => {
+  it("shows one toast for a notification in the page layout and dismisses it", () => {
     render(
-      <AppLayout appearance={{ accent: "cyan", defaultTheme: "light" }} documentLanguage="en" embed>
-        <Trigger />
-      </AppLayout>,
+      <PageProviders accent="cyan" defaultMode="light">
+        <PageLayout embed lang="en">
+          <Trigger />
+        </PageLayout>
+      </PageProviders>,
     );
     expect(screen.queryByRole("alert")).toBeNull();
     act(() => screen.getByText("save").click());

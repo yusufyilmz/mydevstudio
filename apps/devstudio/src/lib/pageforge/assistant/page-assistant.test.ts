@@ -192,6 +192,71 @@ describe("Page layout assistant", () => {
     expect(mocks.bill).toHaveBeenCalledOnce();
   });
 
+  const wholePage = {
+    prompt: "Put contact first and add questions",
+    requestId: id(),
+    revision: 3,
+  };
+  const [top, bottom] = design.document.groups;
+  const reorder = {
+    kind: "page-edit",
+    missingFacts: ["Answers to common questions"],
+    operations: [
+      { beforeRowId: top!.id, rowId: bottom!.id, type: "move-row" },
+      { beforeRowId: null, section: "FAQ", type: "add-section" },
+    ],
+    summary: "Lead with contact and answer questions",
+  };
+
+  it("reorders rows and adds a missing section as one reviewed change", async () => {
+    mocks.layout.mockResolvedValue(reorder);
+    const review = await proposePageLayout(scope, wholePage);
+    const rows = review.after.document.groups;
+    expect(rows.map((item) => item.id)).toEqual([bottom!.id, top!.id, expect.any(String)]);
+    expect(review.after.sections).toHaveLength(design.sections.length + 1);
+    // The sections the page already had are untouched.
+    expect(review.after.sections.slice(0, design.sections.length)).toEqual(design.sections);
+    expect(review.missingFacts).toEqual(["Answers to common questions"]);
+    expect(await acceptPageLayout(scope, review.ticket)).toEqual(review.after);
+    expect(await acceptPageLayout(scope, review.ticket)).toEqual(review.after);
+    expect(mocks.bill).toHaveBeenCalledOnce();
+  });
+
+  it("balances columns and changes a background within the selected row only", async () => {
+    mocks.layout.mockResolvedValue({
+      ...edit,
+      operations: [
+        { leftPercent: 60, rowId: row.id, type: "columns" },
+        { placementId: work.id, type: "background", value: "muted" },
+      ],
+    });
+    const review = await proposePageLayout(scope, input);
+    const [changedRow, ...others] = review.after.document.groups;
+    expect(changedRow?.leftPercent).toBe(60);
+    expect(changedRow?.slots[1]?.placements[0]?.presentation.surface).toBe("muted");
+    expect(others).toEqual(design.document.groups.slice(1));
+    expect(review.after.sections).toEqual(design.sections);
+    expect(JSON.stringify(mocks.layout.mock.calls[0]?.[1])).toContain('"surface":"plain"');
+  });
+
+  it("does not balance a row that has one column", async () => {
+    const single = design.document.groups[1]!;
+    mocks.layout.mockResolvedValue({
+      ...edit,
+      operations: [{ leftPercent: 60, rowId: single.id, type: "columns" }],
+    });
+    await expect(proposePageLayout(scope, { ...input, rowId: single.id })).rejects.toThrow(
+      RangeError,
+    );
+  });
+
+  it("refuses to move or add rows when only one row was selected", async () => {
+    mocks.layout.mockResolvedValue(reorder);
+    await expect(proposePageLayout(scope, { ...wholePage, rowId: top!.id })).rejects.toThrow(
+      RangeError,
+    );
+  });
+
   it("rejects foreign, expired, tampered, moved and stale reviews", async () => {
     const { ticket } = await proposePageLayout(scope, input);
     mocks.workspace.mockResolvedValueOnce({ user: { id: id() } });

@@ -77,19 +77,45 @@ test("Studio URLs get the Studio header and route handlers still answer", async 
   page,
   request,
 }) => {
-  // Loads nine pages, the editor among them.
+  // Loads many pages, the editor among them.
   test.slow();
   const owner = await seedFixtureOwner(request, "starter");
   await signInAs(context, owner);
 
-  for (const url of ["/studio", "/studio/account", `/${owner.username}/edit`]) {
+  for (const [url, footers] of [
+    ["/studio", 1],
+    ["/studio/account", 1],
+    [`/${owner.username}/edit`, 0],
+  ] as const) {
     await page.goto(url);
     await expect(page).toHaveURL(url);
     await expectFrame(page, "studio");
+    // The editor's setup dialog has a footer of its own.
+    const footer = page.locator('footer:not(main footer, [role="dialog"] footer)');
+    await expect(footer, url).toHaveCount(footers);
   }
-  for (const url of ["/studio/chat", `/${owner.username}`]) {
+  const id = "3f8b1a52-6a0e-4a53-9a3a-0c6d8b1a2f10";
+  for (const url of [
+    "/studio/chat",
+    `/studio/sites/${id}/pages/${id}/preview`,
+    `/${owner.username}`,
+  ]) {
     await page.goto(url);
     await expectFrame(page, null);
+  }
+
+  // The slots must also change without a reload, from the catch-all to a more specific folder.
+  await page.goto("/studio/account");
+  for (const [url, frame] of [
+    ["/studio/chat", null],
+    ["/studio", "studio"],
+    [`/${owner.username}`, null],
+  ] as const) {
+    await expect(async () => {
+      await push(page, url);
+      await expect(page).toHaveURL(url, { timeout: 2_000 });
+    }).toPass();
+    await expectFrame(page, frame);
   }
   for (const url of ["/robots.txt", "/sitemap.xml", "/portfolios/examples/maya-chen/cv.pdf"])
     expect((await page.request.get(url)).status(), url).toBe(200);

@@ -1,1 +1,1 @@
-export { default } from "@/app/studio/layout";
+export { default } from "@/app/(studio-internal)/studio/layout";

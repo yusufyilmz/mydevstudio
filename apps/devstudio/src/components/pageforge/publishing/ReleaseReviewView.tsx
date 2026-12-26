@@ -1,4 +1,5 @@
 import { format, getMessages, type Locale } from "@internal/config/i18n";
+import type { PublishIssue } from "@internal/pageforge/pages";
 import { ReleaseForm } from "@internal/pageforge/site-builder";
 import type { PageForgeReview } from "@internal/types";
 import { Badge } from "@mystudio/ui/badge";
@@ -21,6 +22,7 @@ type Change = (
 ) => Promise<void>;
 type Labels = ReturnType<typeof getMessages>["studio"]["publication"];
 type Page = PageForgeReview["pages"][number];
+type Checks = Record<string, PublishIssue[]>;
 
 const panel = "grid min-w-0 content-start gap-md rounded-xl border border-border bg-card p-lg";
 const row = "grid min-w-0 gap-xs rounded-lg border border-border bg-background p-md";
@@ -42,10 +44,12 @@ function status(review: PageForgeReview, page: Page, path: string) {
 }
 
 function PageChanges({
+  checks,
   review,
   siteId,
   copy,
 }: {
+  checks: Checks;
   review: PageForgeReview;
   siteId: string;
   copy: Labels;
@@ -99,6 +103,13 @@ function PageChanges({
               <Button className="w-fit whitespace-normal text-left" href={editor} variant="link">
                 {page.stale ? copy.reopen : copy.linkBlocker}
               </Button>
+            )}
+            {checks[page.id] && (
+              <ul className="list-inside list-disc text-sm text-muted-foreground">
+                {checks[page.id]?.map((issue) => (
+                  <li key={issue}>{copy.checks[issue]}</li>
+                ))}
+              </ul>
             )}
           </li>
         );
@@ -194,7 +205,9 @@ export function ReleaseReviewView({
   result,
   change,
   locale = "en",
+  checks = {},
 }: {
+  checks?: Checks;
   review: PageForgeReview;
   siteId: string;
   result?: string;
@@ -222,13 +235,14 @@ export function ReleaseReviewView({
               {format(copy.samples, { titles: Array.from(new Set(review.samples)).join(", ") })}
             </p>
           )}
+          {review.sampleFooter && <p>{copy.sampleFooter}</p>}
           <p className="text-sm text-muted-foreground">
             {format(copy.settings, {
               language: review.settings.language ?? "en",
               theme: review.settings.theme,
             })}
           </p>
-          <PageChanges copy={copy} review={review} siteId={siteId} />
+          <PageChanges checks={checks} copy={copy} review={review} siteId={siteId} />
           {review.collections.length > 0 && (
             <div>
               <h3 className="font-semibold">{copy.collections}</h3>

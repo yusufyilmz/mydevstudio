@@ -45,6 +45,29 @@ async function uploadArtwork(siteId: string, artwork: readonly Artwork[]) {
   return assets;
 }
 
+/** Stores a layout's design for one page added to an existing site. */
+export async function saveStarterPageDesign(
+  drafts: Drafts,
+  siteId: string,
+  pageId: string,
+  source: PageForgeStarter["pages"][number],
+  title: string,
+) {
+  if (!source.design) return;
+  const artwork = new Map(designArtwork(source.design).map((art) => [art.id, art]));
+  const assets = await uploadArtwork(siteId, [...artwork.values()]).catch(
+    () => new Map<string, string>(),
+  );
+  const design = instantiateStarterDesign(source.design, {
+    assets,
+    pageIds: new Map([[source.id, pageId]]),
+  });
+  await saveFirstDesign(drafts, siteId, pageId, {
+    ...design,
+    document: { ...design.document, title },
+  });
+}
+
 /** Stores the first design of every page of a new site: the starter's own, when it has one. */
 export async function saveStarterDesigns(
   drafts: Drafts,

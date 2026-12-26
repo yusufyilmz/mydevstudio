@@ -49,6 +49,7 @@ async function load<T>(
     pageId,
     pages,
     recoveryOwner: drafts.recoveryOwner,
+    setupOwner: drafts.setupOwner,
     site,
     siteId,
   };

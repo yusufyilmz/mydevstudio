@@ -115,7 +115,10 @@ export function SitesView({
   );
 }
 
-export function SiteBuilder(props: Omit<ComponentProps<typeof SiteEditor>, "links">) {
+export function SiteBuilder({
+  simpleEditor = false,
+  ...props
+}: Omit<ComponentProps<typeof SiteEditor>, "links"> & { simpleEditor?: boolean }) {
   const id = props.site.id;
   return (
     <SiteEditor
@@ -125,7 +128,7 @@ export function SiteBuilder(props: Omit<ComponentProps<typeof SiteEditor>, "link
         assistant: siteAssistantPath(id),
         audience: (pageId) => audiencePath(id, pageId),
         collections: collectionsPath(id),
-        create: newPagePath(id),
+        create: simpleEditor ? `${newPagePath(id)}?editor=simple` : newPagePath(id),
         domains: `${sitePath(id)}/domains`,
         export: `/api${sitePath(id)}/export`,
         languages: `${sitePath(id)}/languages`,
