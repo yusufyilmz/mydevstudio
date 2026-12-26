@@ -10,6 +10,7 @@
     "./chat": "./src/chat/index.ts",
     "./companion": "./src/companion/index.ts",
     "./pageforge-proposal": "./src/studio/pageforge-proposal.ts",
+    "./pageforge-recipe": "./src/studio/pageforge-recipe.ts",
     "./fitness-context": "./src/fitness/fitness-context.ts",
     "./cv": "./src/cv/index.ts",
     "./cv-response": "./src/cv/pdf/cv-response.ts",

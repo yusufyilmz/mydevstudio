@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useActionState, useMemo, useState } from "react";
+import { type FormEvent, useActionState, useEffect, useMemo, useState } from "react";
 
 import type { Locale } from "@internal/config/i18n";
 import { Button } from "@mystudio/ui/button";
@@ -8,21 +8,29 @@ import { CatalogItemCard } from "@mystudio/ui/catalog-card";
 import { ArrowLeft, Sparkles } from "@mystudio/ui/icons";
 import { StudioPage } from "@mystudio/ui/studio";
 import { TextField } from "@mystudio/ui/text-field";
-import { WizardStepper } from "@mystudio/ui/wizard-stepper";
 
 import { suggestStarters } from "../../catalog/templates/suggest-starter";
 import {
   type PageForgeStarter,
   pageForgeFinishedStarters,
 } from "../../catalog/templates/templates";
+import { DraftStatus } from "./DraftStatus";
+import { HeroPictures } from "./HeroPictures";
+import { SetupSteps } from "./SetupSteps";
+import { type SiteDraftActions, SiteDraftAssistant } from "./SiteDraftAssistant";
 import { starterHeadline as headline, StarterPreview } from "./StarterPreview";
 import { startLabels } from "./start-messages";
+import { clearStart, readStart, type UnfinishedStart } from "./start-storage";
 
 type BlankState = { title: string; error?: string };
 
 const visibleDesigns = 6;
 /** The designs the first screen leads with: a restaurant, a portfolio and a services site. */
 const featuredDesigns = ["restaurant-menu", "portfolio", "local-service"];
+
+const heroDesigns = featuredDesigns.flatMap(
+  (id) => pageForgeFinishedStarters.find((starter) => starter.id === id) ?? [],
+);
 
 const categories = [
   ...new Set(pageForgeFinishedStarters.map((starter) => starter.category ?? "Basics")),
@@ -44,12 +52,16 @@ function previewHref(sitesPath: string, starter: PageForgeStarter) {
 
 export function CreateSiteScreen({
   action,
+  draftAssistant,
   locale = "en",
+  owner,
   requestId,
   sitesPath,
 }: {
   action: (previous: BlankState, form: FormData) => Promise<BlankState>;
+  draftAssistant?: SiteDraftActions;
   locale?: Locale;
+  owner: string;
   requestId: string;
   sitesPath: string;
 }) {
@@ -59,6 +71,11 @@ export function CreateSiteScreen({
   const [suggested, setSuggested] = useState<readonly PageForgeStarter[] | null>(null);
   const [category, setCategory] = useState<string>("All");
   const [blank, submitBlank, pending] = useActionState(action, { title: "" });
+  const [unfinished, setUnfinished] = useState<UnfinishedStart | null>(null);
+
+  // Read after mount so the server and first client render match.
+  useEffect(() => setUnfinished(readStart(owner)), [owner]);
+  const resumable = pageForgeFinishedStarters.find(({ id }) => id === unfinished?.starter);
 
   function suggest(text: string) {
     setSuggested(suggestStarters(text, pageForgeFinishedStarters));
@@ -97,19 +114,40 @@ export function CreateSiteScreen({
   return (
     <StudioPage width="xl">
       <div className="mx-auto grid w-full max-w-5xl gap-xl">
-        <div className="mx-auto grid max-w-2xl gap-md text-center">
-          <WizardStepper
-            current={1}
-            label={labels.stepChoose}
-            steps={[
-              { title: labels.stepChoose },
-              { title: labels.stepMake },
-              { title: labels.stepDraft },
-            ]}
-          />
-          <h1 className="text-4xl font-semibold">{labels.heading}</h1>
-          <p className="text-muted-foreground">{labels.headingIntro}</p>
+        <div className="relative grid min-w-0 gap-md text-center">
+          <HeroPictures starters={heroDesigns} />
+          <div className="mx-auto grid w-full max-w-2xl gap-md xl:max-w-xl">
+            <SetupSteps current={1} labels={labels} />
+            <h1 className="text-4xl font-semibold">{labels.heading}</h1>
+            <p className="text-muted-foreground">{labels.headingIntro}</p>
+          </div>
         </div>
+
+        {unfinished && resumable && (
+          <DraftStatus
+            actions={
+              <>
+                <Button href={designHref(sitesPath, resumable)}>{labels.resume}</Button>
+                <Button
+                  onClick={() => {
+                    clearStart(owner);
+                    setUnfinished(null);
+                  }}
+                  type="button"
+                  variant="ghost"
+                >
+                  {labels.startOver}
+                </Button>
+              </>
+            }
+            description={`“${unfinished.title.trim() || resumable.label}” · ${resumable.label} · ${
+              unfinished.pages.length === 1
+                ? labels.pageCount.one
+                : labels.pageCount.other.replace("{count}", String(unfinished.pages.length))
+            }`}
+            title={labels.unfinishedTitle}
+          />
+        )}
 
         <section className="grid gap-md rounded-xl border border-border bg-card p-lg">
           <form className="grid gap-sm" onSubmit={submitDescription}>
@@ -128,6 +166,9 @@ export function CreateSiteScreen({
               </Button>
             </div>
           </form>
+          {draftAssistant && (
+            <SiteDraftAssistant actions={draftAssistant} brief={description} locale={locale} />
+          )}
           <div className="flex flex-wrap gap-xs">
             {labels.chips.map((chip, index) => (
               <Button
@@ -218,6 +259,7 @@ export function CreateSiteScreen({
                     className="h-full gap-md p-md text-left [&>div:last-child]:mt-auto"
                     kind="template"
                     kindLabel={starter.category ?? "Basics"}
+                    metadata={starter.pages.map((page) => page.document.title).join(" · ")}
                     preview={<StarterPreview size="card" starter={starter} />}
                     primaryAction={{ href: designHref(sitesPath, starter), label: labels.use }}
                     secondaryAction={{

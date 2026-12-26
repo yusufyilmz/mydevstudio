@@ -21,12 +21,23 @@ function renderScreen(
 ) {
   if (!starter) throw new Error("starter missing");
   return render(
-    <MakeItYours action={action} backHref={backHref} requestId={requestId} starter={starter} />,
+    <MakeItYours
+      action={action}
+      backHref={backHref}
+      owner="owner-1"
+      planHref="/studio/billing"
+      requestId={requestId}
+      sitesHref="/studio/sites"
+      starter={starter}
+    />,
   );
 }
 
 describe("MakeItYours", () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    window.sessionStorage.clear();
+  });
 
   it("keeps the homepage on and sends the look, pages and the simple editor flag", async () => {
     const action = issueAction("save");
@@ -83,10 +94,35 @@ describe("MakeItYours", () => {
     const radios = screen.getAllByRole("radio");
     expect(radios).toHaveLength(5);
     const brands = radios.map((radio) =>
-      radio.parentElement?.querySelector("[data-brand]")?.getAttribute("data-brand"),
+      radio.querySelector("[data-brand]")?.getAttribute("data-brand"),
     );
     expect(new Set(brands).size).toBe(5);
     expect(brands.every(Boolean)).toBe(true);
+  });
+
+  it("keeps a look chosen when it is chosen again", () => {
+    renderScreen(issueAction("save"));
+    const calm = screen.getByRole("radio", { name: "Calm" });
+    fireEvent.click(calm);
+    fireEvent.click(calm);
+    expect(calm.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("summarises the name and page count that will be created", () => {
+    renderScreen(issueAction("save"));
+    const summary = () => screen.getByTestId("draft-summary").textContent;
+    const total = screen
+      .getAllByRole("switch")
+      .filter((toggle) => toggle.getAttribute("aria-checked") === "true").length;
+    fireEvent.change(screen.getByRole("textbox", { name: "Site name" }), {
+      target: { value: "Fictional Field Notes" },
+    });
+    expect(summary()).toContain(`Fictional Field Notes · ${total} pages`);
+    for (const toggle of screen.getAllByRole("switch").slice(1)) {
+      if (toggle.getAttribute("aria-checked") === "true") fireEvent.click(toggle);
+    }
+    expect(summary()).toContain("Fictional Field Notes · 1 page");
+    expect(summary()).not.toContain("pages");
   });
 
   it("sends the chosen look to the live preview", () => {
@@ -131,5 +167,74 @@ describe("MakeItYours", () => {
     expect(frame()?.style.maxWidth).toBe("");
     fireEvent.click(screen.getByRole("button", { name: "Phone" }));
     expect(frame()?.style.maxWidth).toBe("390px");
+  });
+
+  it("restores unfinished choices and can start over", () => {
+    renderScreen(issueAction("save"));
+    fireEvent.change(screen.getByRole("textbox", { name: "Site name" }), {
+      target: { value: "Fictional Field Notes" },
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: "Site handle" }), {
+      target: { value: "field-notes" },
+    });
+    cleanup();
+
+    renderScreen(issueAction("save"));
+    const name = () => screen.getByRole<HTMLInputElement>("textbox", { name: "Site name" }).value;
+    expect(name()).toBe("Fictional Field Notes");
+    expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Site handle" }).value).toBe(
+      "field-notes",
+    );
+    expect(screen.getByText("Welcome back")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Start over" }));
+    expect(name()).not.toBe("Fictional Field Notes");
+    expect(screen.queryByText("Welcome back")).toBeNull();
+  });
+
+  it("repeats the same request after an interrupted create, and a new one after a change", async () => {
+    const action = issueAction("save");
+    renderScreen(action);
+    fireEvent.click(screen.getByRole("button", { name: "Create private draft" }));
+    await vi.waitFor(() => expect(action).toHaveBeenCalledTimes(1));
+    cleanup();
+
+    const later = "10000000-0000-4000-8000-000000000099";
+    if (!starter) throw new Error("starter missing");
+    const retry = issueAction("save");
+    const view = render(
+      <MakeItYours
+        action={retry}
+        backHref={backHref}
+        owner="owner-1"
+        planHref="/studio/billing"
+        requestId={later}
+        sitesHref="/studio/sites"
+        starter={starter}
+      />,
+    );
+    const sent = () => view.container.querySelector<HTMLInputElement>('input[name="requestId"]');
+    expect(sent()?.value).toBe(requestId);
+    fireEvent.click(screen.getByRole("radio", { name: "Calm" }));
+    expect(sent()?.value).toBe(later);
+  });
+
+  it("offers a retry after a failed save and can return to the choices", async () => {
+    renderScreen(issueAction("save"));
+    fireEvent.click(screen.getByRole("button", { name: "Create private draft" }));
+    expect(await screen.findByText("The draft was not saved")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Create private draft" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Back to choices" }));
+    expect(screen.queryByText("The draft was not saved")).toBeNull();
+    expect(screen.getByRole("button", { name: "Create private draft" })).toBeTruthy();
+  });
+
+  it("links to the plan when a limit is reached", async () => {
+    renderScreen(issueAction("capacity"));
+    fireEvent.click(screen.getByRole("button", { name: "Create private draft" }));
+    expect(await screen.findByText("You have reached your plan limit")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "See plan" }).getAttribute("href")).toBe(
+      "/studio/billing",
+    );
   });
 });

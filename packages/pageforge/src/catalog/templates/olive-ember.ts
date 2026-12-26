@@ -98,7 +98,7 @@ export function oliveEmberHome(): PageForgePageDraft {
         kit.group({ layout: "row" }, [
           visit("Hours", "Tuesday to Sunday, 12:00 – 22:00", "Closed Monday"),
           visit("Find us", "12 Example Street, Old Town", "Two minutes from the market"),
-          visit("Book", "Opens your own reservation service", "Add the link to your booking page."),
+          visit("Book", "Call or write ahead", "A good idea for six or more"),
         ]),
       ],
       header: { title: "Come in", variant: "display-sm" },

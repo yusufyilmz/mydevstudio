@@ -4,7 +4,12 @@ import { pageForgePageDraftSchema, visitPageForgeSectionIds } from "@internal/ty
 
 import { sectionName } from "../../document/pages/editor";
 import { starterArtwork, starterArtworkUrl } from "./starter-artwork";
-import { pageForgeStarters } from "./templates";
+import {
+  instantiatePageForgeTemplate,
+  pageForgeFinishedStarters,
+  pageForgeStarters,
+  pageForgeTemplateKey,
+} from "./templates";
 
 const designed = pageForgeStarters.flatMap((starter) =>
   starter.pages.flatMap((page) =>
@@ -48,6 +53,28 @@ describe("starter designs", () => {
 
   it.each(designed)("$name names every section for the section list", ({ design }) => {
     expect(design.sections.map(sectionName)).not.toContain("Section");
+  });
+
+  it.each(pageForgeFinishedStarters)("$id gives a footer only when asked for one", (starter) => {
+    const choices = starter.pages.map(({ key }) => key);
+    const input = {
+      choices,
+      home: choices[0] ?? "",
+      key: pageForgeTemplateKey(starter),
+      title: "Fictional Table",
+    };
+    expect(instantiatePageForgeTemplate({ ...input, footer: true }).settings.footer).toBe(
+      starter.footer,
+    );
+    // The detailed flow does not preview a footer, so it must not store one.
+    expect(instantiatePageForgeTemplate(input).settings).not.toHaveProperty("footer");
+    // The owner renames the site, so the footer never repeats the sample business name.
+    expect(starter.footer).toBeTruthy();
+    expect(starter.footer).not.toContain(starter.siteName);
+  });
+
+  it.each(designed)("$name shows visitors no instructions for the owner", ({ design }) => {
+    expect(JSON.stringify(design)).not.toMatch(/add the link|your own|replace (it|the)|sample/i);
   });
 
   it("keeps ids unique across the pages of a starter", () => {

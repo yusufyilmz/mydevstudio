@@ -854,7 +854,7 @@ describe("Page layout proposals", () => {
   }
 
   async function review() {
-    click("Suggest layout");
+    click("Ask AI about this page");
     fireEvent.change(screen.getByRole("textbox", { name: "Describe the change" }), {
       target: { value: "Hide services" },
     });
@@ -881,6 +881,20 @@ describe("Page layout proposals", () => {
     expect(screen.getByText("Unsaved changes")).toBeTruthy();
     click("Undo");
     expect(screen.getByText("Saved draft")).toBeTruthy();
+  });
+
+  it("warns about sample copy only when a proposal adds a section", async () => {
+    const { after, props, assistant } = layout();
+    const sample = /New sections use sample content/;
+    render(<PageBuilder {...props} pageAssistant={assistant} />);
+    await review();
+    expect(screen.queryByText(sample)).toBeNull();
+    click("Edit prompt");
+    const added = createStartingLayout("Alex", { layout: "single", sections: ["Contact"] }).design;
+    after.document.groups.push(...added.document.groups);
+    after.sections.push(...added.sections);
+    click("Generate proposal");
+    expect(await screen.findByText(sample)).toBeTruthy();
   });
 
   it("leaves history untouched when a layout proposal is dismissed", async () => {

@@ -2042,6 +2042,15 @@ export type Database = {
         };
         Returns: number;
       };
+      pageforge_save_starter_design: {
+        Args: {
+          base_page_revision: number;
+          payload: Json;
+          target_page: string;
+          target_site: string;
+        };
+        Returns: number;
+      };
       pageforge_set_page_audience: {
         Args: { page_audience: string; review_token: string; target_page: string; target_site: string };
         Returns: boolean;

@@ -24,7 +24,7 @@ Editor paths start at [`packages/pageforge/src/editor/page-builder`](../../packa
 
 | Part | Source |
 | --- | --- |
-| Switch in the page address | [`page.tsx`](../../apps/devstudio/src/app/studio/sites/[siteId]/pages/[pageId]/page.tsx) passes `simpleEditor` |
+| Switch in the page address | [`page.tsx`](../../apps/devstudio/src/app/(studio-internal)/studio/sites/[siteId]/pages/[pageId]/page.tsx) passes `simpleEditor` |
 | State, undo and saving for both editors | [`PageBuilder.tsx`](../../packages/pageforge/src/editor/page-builder/PageBuilder.tsx) |
 | Differences between the two editors | `editorMode` in [`opened-section.ts`](../../packages/pageforge/src/editor/page-builder/opened-section.ts) |
 | Section list and short panel | [`SimpleEditor.tsx`](../../packages/pageforge/src/editor/page-builder/SimpleEditor.tsx), `SimpleSections.tsx`, `SimpleSectionPanel.tsx` |

@@ -15,6 +15,7 @@ import {
   SpacingPicker,
   StylePicker,
 } from "../shared/DesignFields";
+import { type SiteLookActions, SiteLookAssistant, type SiteLookBrand } from "./SiteLookAssistant";
 import { type SaveSiteTheme, SiteThemeComparison } from "./SiteThemeComparison";
 
 const titles = {
@@ -31,6 +32,13 @@ const SiteThemeContext = createContext<{
   customize: () => void;
 } | null>(null);
 const PageOptionsContext = createContext<((id: string) => void) | null>(null);
+
+function withBrand(
+  { brand: _replaced, ...theme }: PageForgeSectionTheme,
+  brand: SiteLookBrand | null,
+) {
+  return brand ? { ...theme, brand } : theme;
+}
 
 export function PageOptionsButton({ id, title }: { id: string; title: string }) {
   const show = useContext(PageOptionsContext);
@@ -51,6 +59,7 @@ export function PageOptionsButton({ id, title }: { id: string; title: string }) 
 export function SiteTools({
   initial,
   saveTheme,
+  lookAssistant,
   children,
   add,
   pages,
@@ -61,6 +70,7 @@ export function SiteTools({
 }: {
   initial: PageForgeSectionTheme;
   saveTheme?: SaveSiteTheme;
+  lookAssistant?: SiteLookActions;
   children: ReactNode;
   add: ReactNode;
   pages: { id: string; title: string; options: ReactNode }[];
@@ -147,6 +157,17 @@ export function SiteTools({
                 write(undefined);
                 setApplied({ source: initial, theme: next });
               }}
+            />
+          )}
+          {panel === "Theme" && lookAssistant && (
+            <SiteLookAssistant
+              actions={lookAssistant}
+              onSaved={(brand) => {
+                // Unsaved dock changes stay. Only the colour moves.
+                setApplied({ source: initial, theme: withBrand(savedTheme, brand) });
+                write((current) => current && withBrand(current, brand));
+              }}
+              theme={savedTheme}
             />
           )}
           {isCategory(panel) && (

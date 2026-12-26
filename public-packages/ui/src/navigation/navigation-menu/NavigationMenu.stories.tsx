@@ -3,10 +3,16 @@ import {
   BookOpen,
   Boxes,
   Compass,
+  Heart,
   Layers,
+  LayoutGrid,
   LayoutTemplate,
   Puzzle,
   Rocket,
+  Settings,
+  ShoppingBag,
+  Tag,
+  TrendingUp,
   Wand2,
 } from "lucide-react";
 import { NavigationMenu as NavigationMenuPrimitive } from "radix-ui";
@@ -17,7 +23,7 @@ import { Button } from "../../actions/button";
 import { Card } from "../../cards/card";
 import { Background } from "../../layout/background";
 import { Eyebrow } from "../../typography/eyebrow";
-import { MenuItems } from "./MenuItems";
+import { MenuItems, type MenuItemsItem } from "./MenuItems";
 import { NavigationMenu } from "./NavigationMenu";
 import { NavigationMenuDestination } from "./NavigationMenuDestination";
 import { NavigationMenuNavbarItem } from "./NavigationMenuNavbarItem";
@@ -243,6 +249,67 @@ export const MenuItemsVertical: MenuItemsStory = {
   args: { ...menuItemsStory.args, layout: "vertical" },
 };
 
+const accountViews: MenuItemsItem[] = [
+  { href: "#overview", icon: <LayoutGrid />, label: "Genel bakış", shortLabel: "Genel" },
+  { href: "#bids", icon: <TrendingUp />, label: "Tekliflerim", shortLabel: "Teklifler" },
+  {
+    active: true,
+    href: "#purchases",
+    icon: <ShoppingBag />,
+    label: "Alışverişlerim",
+    shortLabel: "Alışveriş",
+  },
+  { href: "#sales", icon: <Tag />, label: "Satışlarım", shortLabel: "Satışlar" },
+  { href: "#saved", icon: <Heart />, label: "Kaydettiklerim", shortLabel: "Kayıtlar" },
+  { href: "#settings", icon: <Settings />, label: "Ayarlar" },
+];
+
+const tabPositions = (tabs: HTMLElement[], edge: "left" | "top") =>
+  new Set(tabs.map((tab) => Math.round(tab.getBoundingClientRect()[edge]))).size;
+
+export const MenuItemsTabs: MenuItemsStory = {
+  ...menuItemsStory,
+  args: { "aria-label": "Account views", items: accountViews, layout: "tabs" },
+  play: async ({ canvas, userEvent }) => {
+    const tabs = canvas.getAllByRole("link");
+    // One row needs a 56rem container; narrower previews stack the tabs.
+    const oneRow = canvas.getByRole("navigation").clientWidth >= 896;
+    await expect(tabPositions(tabs, "top")).toBe(oneRow ? 1 : 2);
+    await expect(new Set(tabs.map((tab) => Math.round(tab.offsetWidth))).size).toBe(1);
+    await expect(canvas.getByRole("link", { name: /^Alışveriş/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await userEvent.tab();
+    await expect(tabs[0]).toHaveFocus();
+  },
+};
+
+/** Narrow containers stack the icon over the short label, three to a row. */
+export const MenuItemsTabsNarrow: MenuItemsStory = {
+  ...MenuItemsTabs,
+  decorators: [
+    (Story) => (
+      <div className="w-[21.375rem]">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const tabs = canvas.getAllByRole("link");
+    await expect(tabPositions(tabs, "top")).toBe(2);
+    await expect(tabPositions(tabs, "left")).toBe(3);
+    await expect(canvas.getByRole("link", { name: "Alışveriş" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    for (const tab of tabs) {
+      await expect(tab.offsetHeight).toBeGreaterThanOrEqual(44);
+      await expect(tab.scrollWidth).toBeLessThanOrEqual(tab.clientWidth);
+    }
+  },
+};
+
 export const MenuItemsAllVariants: MenuItemsStory = {
   ...menuItemsStory,
   parameters: { ...menuItemsStory.parameters, layout: "padded" },
@@ -261,6 +328,10 @@ export const MenuItemsAllVariants: MenuItemsStory = {
             aria-label="Vertical portfolio sections"
             layout="vertical"
           />,
+        ],
+        [
+          "Tabs",
+          <MenuItems aria-label="Account views" items={accountViews} key="tabs" layout="tabs" />,
         ],
       ]}
       wide
@@ -292,6 +363,15 @@ type NavigationMenuDestinationStory = StoryObj<
 
 export const NavigationMenuDestinationProminent: NavigationMenuDestinationStory = {
   ...navigationMenuDestinationStory,
+  play: async ({ canvas }) => {
+    const panel = canvas
+      .getByRole("link", { name: /Templates/ })
+      .closest('[data-slot="navigation-menu-panel"]');
+    if (!panel) throw new Error("Missing panel");
+    // The panel must not shrink to the width of its trigger on small screens.
+    const trigger = canvas.getByRole("button", { name: "Explore" });
+    await expect(panel.clientWidth).toBeGreaterThan(trigger.offsetWidth * 2);
+  },
 };
 
 export const NavigationMenuDestinationQuiet: NavigationMenuDestinationStory = {

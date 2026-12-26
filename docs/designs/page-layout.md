@@ -78,12 +78,13 @@ A single-surface app passes its header and footer directly. It needs no parallel
 ```text
 app/
   layout.tsx                  PageLayout header={header} footer={footer}
-  @header/                    page.tsx for `/`, [...rest]/page.tsx for the rest
-  @footer/                    the same
+  @header/                    one page.tsx per URL with a header, in the same route groups
+    [...rest]/page.tsx        every other URL, draws nothing
+  @footer/                    the same, without the editor
   studio/layout.tsx           form styles and companion only
 ```
 
-Next ignores optional catch-alls in slots, so each slot needs both pages. `getPageChrome` is one tested function: public header for home and legal pages, Studio header for Studio and editors, nothing for chat, previews, published sites and every other URL.
+Next ignores optional catch-alls in slots, so `studio` needs both `page.tsx` and `[...path]/page.tsx`. The folders decide the result: public header for home and legal pages, Studio header for Studio and editors, nothing for chat, previews, published sites and every other URL.
 
 `StudioPage` keeps its title, back button and actions and stops drawing `<main>`.
 

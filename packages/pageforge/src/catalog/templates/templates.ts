@@ -128,6 +128,7 @@ export const pageForgePilotStarters: readonly Starter[] = [
   },
   {
     category: "Business",
+    footer: "12 Example Street, Old Town · Tuesday to Sunday, 12:00 – 22:00",
     id: "restaurant-menu",
     label: "Restaurant and QR Menu",
     look: "warm",
@@ -431,6 +432,14 @@ export const pageForgeFinishedStarters: readonly Starter[] = pageForgeStarters.f
   pages.every(({ design }) => design),
 );
 
+/**
+ * Finished pages that can join an existing site: every page of a finished starter except its
+ * homepage, which would compete with the site's own.
+ */
+export const addablePageLayouts = pageForgeFinishedStarters.flatMap((starter) =>
+  starter.pages.slice(1).map((page) => ({ id: `${starter.id}.${page.key}`, page, starter })),
+);
+
 /** What a starter page shows: its finished design, or the sections it was first made of. */
 export function starterPageContent({ design, document, sections }: StarterPage) {
   return design ?? pageForgePageContentSchema.parse({ document, sections });
@@ -457,6 +466,8 @@ export function instantiatePageForgeTemplate(input: {
   slug?: string;
   /** Closed colour choice stored as the site appearance. */
   look?: PageForgeLookId;
+  /** Stores the starter's footer. Only the simple flow's preview shows it. */
+  footer?: boolean;
   /** Stable destination for a retried one-page allocation. */
   singlePageId?: string;
 }) {
@@ -484,6 +495,7 @@ export function instantiatePageForgeTemplate(input: {
   const document = {
     pages: selected.map((page) => remapPage(page, pageIds, input.slug)),
     settings: {
+      ...(input.footer && starter.footer && { footer: starter.footer }),
       homePageId: pageIds.get(home.id),
       language: "en",
       navigation: selected.map(({ id }) => pageIds.get(id)),

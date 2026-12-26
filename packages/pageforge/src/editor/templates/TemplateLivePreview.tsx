@@ -24,6 +24,7 @@ export function TemplateLivePreview({
   look,
   pages,
   siteName = label,
+  footer,
 }: {
   backHref: string;
   label: string;
@@ -32,6 +33,7 @@ export function TemplateLivePreview({
   pages: readonly PreviewPage[];
   /** The made-up business in the page header. Defaults to the starter's name. */
   siteName?: string;
+  footer?: string;
 }) {
   const { toolbar, theme } = usePreviewControls();
   const [selectedKey, setSelectedKey] = useState(pages[0]?.key);
@@ -115,6 +117,7 @@ export function TemplateLivePreview({
           pageId={page.id}
           settings={{
             appearance: look && pageForgeLookAppearance(look),
+            footer,
             homePageId: pages[0]?.id ?? null,
             navigation: pages.map(({ id }) => id),
             schemaVersion: 1,

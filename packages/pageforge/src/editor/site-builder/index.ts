@@ -8,4 +8,5 @@ export { ReviewDraft } from "./ReviewDraft";
 export { SiteBuilder, type SiteBuilderProps } from "./SiteBuilder";
 export { FormError, SiteEditor } from "./SiteEditor";
 export { SiteImages } from "./SiteImages";
+export type { SiteLookActions } from "./SiteLookAssistant";
 export { SiteMode } from "./SiteTools";

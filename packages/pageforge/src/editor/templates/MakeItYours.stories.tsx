@@ -13,9 +13,13 @@ const meta = {
   args: {
     action: issueAction("save"),
     backHref: "/studio/sites/new?editor=simple",
+    owner: "story",
+    planHref: "/studio/billing",
     requestId: "10000000-0000-4000-8000-000000000008",
+    sitesHref: "/studio/sites",
     starter: currentStarter("restaurant-menu"),
   },
+  beforeEach: () => window.sessionStorage.removeItem("pageforge.start.story"),
   component: MakeItYours,
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof MakeItYours>;
@@ -60,5 +64,51 @@ export const DuplicateHandle: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Create private draft" }));
     await canvas.findByRole("alert");
+  },
+};
+
+// A request that never settles would stall every later React action, so this one ends.
+export const Creating: Story = {
+  args: {
+    action: fn(
+      () => new Promise<StarterApplyIssue>((resolve) => setTimeout(() => resolve("save"), 1000)),
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create private draft" }));
+    await canvas.findByText("Creating your draft…");
+    await canvas.findByText("The draft was not saved", {}, { timeout: 3000 });
+  },
+};
+
+export const SaveFailed: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create private draft" }));
+    await canvas.findByText("The draft was not saved");
+  },
+};
+
+export const PlanLimit: Story = {
+  args: { action: issueAction("capacity") },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Create private draft" }));
+    await canvas.findByText("You have reached your plan limit");
+  },
+};
+
+export const Restored: Story = {
+  beforeEach: () =>
+    window.sessionStorage.setItem(
+      "pageforge.start.story",
+      JSON.stringify({
+        handle: "",
+        look: "calm",
+        pages: ["intro"],
+        starter: "restaurant-menu",
+        title: "Fictional Table",
+      }),
+    ),
+  play: async ({ canvas }) => {
+    await canvas.findByText("Welcome back");
   },
 };

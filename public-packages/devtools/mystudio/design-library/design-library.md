@@ -42,7 +42,7 @@ For aliases, use `v.resolveForConsumer(node)` on the actual consuming layer in t
 
 ## Handoff and comparison
 
-Run the following checks before the code handoff in the [design-to-code parity workflow](../../../../.agents/skills/design-implementation/workflows/compare-and-sync.md). Use the [migration register](../../../ui/docs/figma/ui-migration-register.csv) for identity and status.
+Run the following checks before the code handoff in the [design-to-code parity workflow](../../../../.agents/skills/design-implementation/workflows/compare-and-sync.md). Use the [migration register](../../../ui/docs/figma/ui-migration-register.csv) for identity and its linked Notion task for status.
 
 ```sh
 node --test public-packages/devtools/mystudio/design-library/figma-design-library.test.mjs

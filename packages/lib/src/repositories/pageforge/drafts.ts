@@ -129,6 +129,21 @@ export class PageForgeDraftRepository {
     throw new PageForgePersistenceError("40001");
   }
 
+  /** Saves a page's first design and records its sections as unedited sample content. */
+  async saveStarterDesign(input: PageForgeBuilderWrite) {
+    const write = pageForgeBuilderWriteSchema.parse(input);
+    if (write.record.kind !== "page" || write.basePageRevision === null)
+      throw new PageForgePersistenceError("22023");
+    const { data, error } = await this.client.rpc("pageforge_save_starter_design", {
+      base_page_revision: write.basePageRevision,
+      payload: write.record,
+      target_page: write.recordId,
+      target_site: write.siteId,
+    });
+    if (error) throw new PageForgePersistenceError(error.code);
+    return revisionSchema.shape.revision.parse(data);
+  }
+
   async usage(siteId?: string) {
     const { data, error } = await this.client.rpc("pageforge_usage", { target_site: siteId });
     if (error) throw new PageForgePersistenceError(error.code);

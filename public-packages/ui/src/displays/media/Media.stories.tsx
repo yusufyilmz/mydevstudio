@@ -24,8 +24,21 @@ export const PriorityCover: Story = {
   args: { className: "aspect-video", presentation: "cover", priority: true },
   play: async ({ canvas }) => {
     const image = canvas.getByRole("img");
-    await expect(image).toHaveAttribute("loading", "eager");
+    await expect(image).not.toHaveAttribute("loading", "lazy");
     await expect(image).toHaveAttribute("fetchpriority", "high");
+  },
+};
+
+export const ResizedCover: Story = {
+  args: {
+    className: "aspect-video",
+    presentation: "cover",
+    sizes: "(max-width: 22.5rem) 100vw, 22.5rem",
+  },
+  play: async ({ args, canvas }) => {
+    const image = canvas.getByRole("img");
+    await expect(image).toBeVisible();
+    await expect(image).toHaveAttribute("sizes", args.sizes);
   },
 };
 
@@ -83,6 +96,17 @@ export const ImageError: Story = {
   args: { imageUrl: "/missing-cover-for-storybook.jpg", title: "Ridgeline portfolio" },
 };
 
+export const TranslatedImageError: Story = {
+  args: {
+    imageUrl: "/missing-cover-for-storybook.jpg",
+    title: "Antika saat",
+    unavailableLabel: "Görsel yüklenemedi",
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("status")).toHaveTextContent("Görsel yüklenemedi");
+  },
+};
+
 export const VideoConsent: Story = {
   args: { imageUrl: undefined, title: "Example project video", youtubeId: "dQw4w9WgXcQ" },
 };
@@ -97,9 +121,9 @@ export const VideoLoaded: Story = {
     const frame = player?.closest('[data-slot="media"]');
     if (!frame) throw new Error("Missing player or Media surface");
     await expect(getComputedStyle(frame).boxShadow).toContain("5px 10px");
-    await expect(
-      getComputedStyle(canvas.getByRole("button", { name: "Unload video" })).minHeight,
-    ).toBe("36px");
+    const unload = canvas.getByRole("button", { name: "Unload video" });
+    await expect(getComputedStyle(unload).minHeight).toBe("36px");
+    await expect(unload).toHaveFocus();
   },
 };
 
@@ -148,11 +172,7 @@ export const NativeVideo: Story = {
   },
   render: ({ caption, title = "Studio walkthrough" }) => (
     <div className="max-w-[22.5rem]">
-      <Media
-        caption={caption}
-        title={title}
-        videoUrl={new URL("/walkthrough.mp4", document.baseURI).href}
-      />
+      <Media caption={caption} title={title} videoUrl="/walkthrough.mp4" />
     </div>
   ),
 };
@@ -230,7 +250,7 @@ export const AllVariants: Story = {
                   imageUrl={portfolio.imageUrl}
                   key="native-video"
                   title="Studio walkthrough"
-                  videoUrl={new URL("/walkthrough.mp4", document.baseURI).href}
+                  videoUrl="/walkthrough.mp4"
                 />,
               ],
             ],

@@ -36,6 +36,11 @@ export async function getPageForgeDrafts() {
     saveBuilderRecord: drafts.saveBuilderRecord.bind(drafts),
     saveEdits: (scope: PageForgePageScope, edit: PageForgeEditRequest, source?: "companion") =>
       savePageForgeEdits(drafts, scope, edit, source),
+    saveStarterDesign: drafts.saveStarterDesign.bind(drafts),
+    // The same across sign-ins, so unfinished setup choices survive one. Tab-local as well.
+    setupOwner: createHash("sha256")
+      .update(JSON.stringify(["page-setup", user.id]))
+      .digest("hex"),
     updateSiteSettings: drafts.updateSiteSettings.bind(drafts),
     usage: drafts.usage.bind(drafts),
   };

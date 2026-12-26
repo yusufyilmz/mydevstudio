@@ -194,7 +194,7 @@ Start in **PageForge** for the editing experience, **Studio** for the website an
 
 | What you want to do | Start here |
 | --- | --- |
-| Open an editor or connect a save button | [Studio routes and actions](../../apps/devstudio/src/app/studio/sites) → [Studio views](../../apps/devstudio/src/components/pageforge) → [PageForge editors](src/editor) |
+| Open an editor or connect a save button | [Studio routes and actions](../../apps/devstudio/src/app/(studio-internal)/studio/sites) → [Studio views](../../apps/devstudio/src/components/pageforge) → [PageForge editors](src/editor) |
 | Handle sign-in, feature flags or URL generation | [Studio services](../../apps/devstudio/src/lib/pageforge) |
 | Change who can load a draft or how it gets stored | [Lib services](../lib/src/services/pageforge) → [Private repositories](../lib/src/repositories/pageforge) → [Database migrations](../../apps/devstudio/supabase/migrations) |
 | Upload a draft image, export a site or [request a proposal](../../apps/devstudio/src/app/api/studio/sites/assistant/route.ts) | [Owner API](../../apps/devstudio/src/app/api/studio/sites) |
@@ -226,7 +226,7 @@ Both page editors use the same [preview controls](src/editor/shared/usePreviewCo
 
 The [page editor](src/document/pages/editor.ts) applies a batch of group edits to a copy and validates the whole draft before adding one history entry. Moves preserve placement and section IDs. Duplication assigns fresh IDs to the placement, section and nested content. An invalid target or a page limit violation leaves the original draft intact.
 
-The [edit route](../../apps/devstudio/src/app/studio/sites/%5BsiteId%5D/pages/%5BpageId%5D/page.tsx) opens Page Builder for saved designs. Before the first grouped save, it can open the original editor with `?builder=original`. Both editors receive links and save actions from Studio. Only the modules under `src/editor` import React components.
+The [edit route](../../apps/devstudio/src/app/(studio-internal)/studio/sites/[siteId]/pages/[pageId]/page.tsx) opens Page Builder for saved designs. Before the first grouped save, it can open the original editor with `?builder=original`. Both editors receive links and save actions from Studio. Only the modules under `src/editor` import React components.
 
 ### Portfolio
 
@@ -239,12 +239,12 @@ The [portfolio editor](src/editor/portfolio/editor.ts) combines profile fields, 
 | Public routes, visitor chat access and the renderer for saved registered sections | [Portfolio views](../../apps/devstudio/src/components/pageforge/portfolios/public) and [chat access](../../apps/devstudio/src/lib/assistant/visitor-chat). [Assistant](../assistant/README.md) owns the chat screens. |
 | Profile access, branding, metadata and resource loading | [Portfolio services](../../apps/devstudio/src/lib/pageforge/portfolios/public) |
 | Profile editor integration, authorization, saves and revision checks | [Profile edit route](../../apps/devstudio/src/app/(studio)/[username]/edit) and [profile services](../../apps/devstudio/src/lib/pageforge/portfolios) |
-| Managed portfolios, example pages and CV download routes | [Studio portfolios](../../apps/devstudio/src/app/studio/portfolios) and [public portfolios](../../apps/devstudio/src/app/(platform)/portfolios) |
+| Managed portfolios, example pages and CV download routes | [Studio portfolios](../../apps/devstudio/src/app/(studio-internal)/studio/portfolios) and [public portfolios](../../apps/devstudio/src/app/(platform)/portfolios) |
 
 ### Follow a design save
 
 1. [Page Builder](src/editor/page-builder/PageBuilder.tsx) calls the save callback supplied by Studio. The [Studio view](../../apps/devstudio/src/components/pageforge/page-builder/DesignBuilder.tsx) supplies the links for this site and page.
-2. The [Server Action](../../apps/devstudio/src/app/studio/sites/%5BsiteId%5D/pages/%5BpageId%5D/actions.ts) delegates to [save-design.ts](../../apps/devstudio/src/lib/pageforge/page-builder/save-design.ts), which calls [`requirePageForgeBuilder`](../../apps/devstudio/src/lib/pageforge/access/builder-access.ts) and checks the submitted design against available pages and images.
+2. The [Server Action](../../apps/devstudio/src/app/(studio-internal)/studio/sites/[siteId]/pages/[pageId]/actions.ts) delegates to [save-design.ts](../../apps/devstudio/src/lib/pageforge/page-builder/save-design.ts), which calls [`requirePageForgeBuilder`](../../apps/devstudio/src/lib/pageforge/access/builder-access.ts) and checks the submitted design against available pages and images.
 3. The [draft service](../lib/src/services/pageforge/drafts.ts) opens the confirmed owner's draft workspace. Its [repository](../lib/src/repositories/pageforge/drafts.ts) passes the base page revision and expected design revision to `pageforge_save_builder_record`.
 4. Saving updates a private draft. [Visitor pages](../../apps/devstudio/src/components/pageforge/public-site) keep reading the [published release](../../apps/devstudio/src/lib/pageforge/public-site/public-release.ts) until the owner publishes again.
 

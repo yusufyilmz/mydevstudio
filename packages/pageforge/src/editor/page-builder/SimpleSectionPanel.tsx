@@ -1,56 +1,47 @@
 import { useMessages } from "@internal/config/i18n/react";
-import type {
-  PageForgePageDraft,
-  PageForgeSectionNode,
-  PageForgeSectionTheme,
-} from "@internal/types/page";
+import type { PageForgePageDraft, PageForgeSectionTheme } from "@internal/types/page";
 import { Button } from "@mystudio/ui/button";
 import { SlidersHorizontal } from "@mystudio/ui/icons";
 import { Switch } from "@mystudio/ui/switch";
 import { TextField } from "@mystudio/ui/text-field";
 
 import { sectionName } from "../../document/pages/editor";
+import { layoutChoices } from "../../document/sections/layout-choices";
 import type { SectionAssistant } from "../section-builder/SectionProposalReview";
 import { ServiceLayoutFields } from "../section-builder/ServiceLayoutFields";
 import { SimpleAskAi, SimpleAskAiText } from "./SimpleAskAi";
+import { type DescribePhoto, SimplePhotoText } from "./SimplePhotoText";
 
 type Section = PageForgePageDraft["sections"][number];
-type Group = Extract<PageForgeSectionNode, { kind: "group" }>;
 
-const layouts = ["stack", "row", "grid", "split", "masonry"] as const;
-
-function Layout({ group, refresh }: { group: Group; refresh: () => void }) {
+function Layouts({
+  section,
+  preview,
+}: {
+  section: Section;
+  preview: SimpleSectionPanelProps["preview"];
+}) {
   const t = useMessages().studio.sectionTools.simpleEditor;
+  const choices =
+    section.document.kind === "composition"
+      ? layoutChoices({ document: section.document, id: section.id })
+      : [];
+  if (!choices.length) return null;
   return (
-    <>
-      <ServiceLayoutFields
-        group={group}
-        onChange={(collection) => {
-          group.collection = collection;
-          refresh();
-        }}
-      />
-      {!group.collection && group.children.length > 1 && (
-        <fieldset className="flex flex-wrap gap-xs">
-          <legend className="mb-xs">{t.layout}</legend>
-          {layouts.map((layout) => (
-            <Button
-              aria-pressed={group.layout === layout}
-              key={layout}
-              onClick={() => {
-                group.layout = layout;
-                group.leftPercent = undefined;
-                refresh();
-              }}
-              size="sm"
-              variant={group.layout === layout ? "default" : "outline"}
-            >
-              {t.layouts[layout]}
-            </Button>
-          ))}
-        </fieldset>
-      )}
-    </>
+    <fieldset className="flex flex-wrap gap-xs">
+      <legend className="mb-xs">{t.layout}</legend>
+      {choices.map((choice) => (
+        <Button
+          aria-pressed={choice.current}
+          key={choice.id}
+          onClick={() => !choice.current && preview(choice.section)}
+          size="sm"
+          variant={choice.current ? "default" : "outline"}
+        >
+          {t.layouts[choice.id]}
+        </Button>
+      ))}
+    </fieldset>
   );
 }
 
@@ -62,6 +53,9 @@ export type SimpleSectionPanelProps = {
   assistant?: SectionAssistant;
   revision: number;
   theme?: PageForgeSectionTheme;
+  assetUrl?: (id: string) => string;
+  /** Present only where photos may be sent to the AI provider. */
+  describePhoto?: DescribePhoto;
   /** Opens every other setting of the section. */
   more: () => void;
 };
@@ -69,6 +63,7 @@ export type SimpleSectionPanelProps = {
 /** The few things most owners change, beside the page. */
 export function SimpleSectionPanel(props: SimpleSectionPanelProps) {
   const { section, visible, setVisible, preview, assistant, revision, more } = props;
+  const { assetUrl, describePhoto } = props;
   const t = useMessages().studio.sectionTools.simpleEditor;
   if (!section)
     return (
@@ -140,7 +135,24 @@ export function SimpleSectionPanel(props: SimpleSectionPanelProps) {
               value={button.label}
             />
           )}
-          {group && <Layout group={group} refresh={refresh} />}
+          {group && (
+            <ServiceLayoutFields
+              group={group}
+              onChange={(collection) => {
+                group.collection = collection;
+                refresh();
+              }}
+            />
+          )}
+          {assetUrl && (
+            <SimplePhotoText
+              assetUrl={assetUrl}
+              describe={describePhoto}
+              onApply={preview}
+              section={{ document: composed, id: section.id }}
+            />
+          )}
+          <Layouts preview={preview} section={section} />
         </>
       )}
       <div className="flex items-center justify-between gap-sm">

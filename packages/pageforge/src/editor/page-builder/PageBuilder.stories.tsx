@@ -596,10 +596,10 @@ export const LayoutProposal: StoryObj<typeof meta> = {
     snapshot: savedLayout,
   },
   play: async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Suggest layout" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Ask AI about this page" }));
     const modal = within(
       await within(canvasElement.ownerDocument.body).findByRole("dialog", {
-        name: "Suggest layout",
+        name: "Ask AI about this page",
       }),
     );
     await userEvent.type(

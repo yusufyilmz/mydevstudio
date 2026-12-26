@@ -39,7 +39,6 @@ export function alexRiveraHome(): PageForgePageDraft {
         ],
         description:
           "I design calm interfaces for busy products, then build them in React with the same care.",
-        eyebrow: "Alex Rivera",
         title: "Designer who ships the front end.",
         variant: "display-lg",
       },
@@ -81,7 +80,14 @@ export function alexRiveraHome(): PageForgePageDraft {
     },
   );
   kit.row(
-    {},
+    { leftPercent: 42 },
+    {
+      header: {
+        description: "Nine years across product studios and one stubborn side project.",
+        title: "Experience",
+        variant: "display-sm",
+      },
+    },
     {
       content: [
         kit.group({ collection: "timeline", layout: "stack" }, [
@@ -91,11 +97,7 @@ export function alexRiveraHome(): PageForgePageDraft {
           job("2017", "Junior designer", "Paper Kite"),
         ]),
       ],
-      header: {
-        description: "Nine years across product studios and one stubborn side project.",
-        title: "Experience",
-        variant: "display-sm",
-      },
+      name: "Work history",
     },
   );
   kit.row(

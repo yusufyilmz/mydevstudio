@@ -202,6 +202,13 @@ Add an optional `description` to `selected`. When it is present, the request edi
 - `ready-sections.ts` reuses starter rows, so a better starter also improves Add section.
 - Still for the owner: judge P3.6–P3.8 on desktop and phone, and confirm the artwork rights (PFG-127).
 
+### Findings: P5.12 to P5.15 (26 December 2026)
+
+- **P5.12 rows.** `pages/layout-proposal.ts` already limits a proposal to one row (`rowEditWire`). Columns and background were missing from its operations, so they were added there. The entry point stays the Change scope list.
+- **P5.13 photo descriptions.** `AssistantService.generate` has only sent text. Describing a photo sends the picture to the provider, which is a new data flow, so it stays behind a server switch that is off by default.
+- **P5.14 languages.** A translation is its own page linked in `settings.translations`. `sections/copy-fields.ts` lists every editable text with the command that writes it, so layout cannot change. Some list commands replace a whole item, so apply one field at a time and rebuild the list after each.
+- **P5.15 publish check.** The release review holds page metadata only. Drafts are read on the server and checked by rules, with no AI. Search text is not checked because no screen edits it. Contrast is left to the theme palette tests.
+
 ## Execution checklist
 
 A task with smaller parts listed under it is ticked when those parts are done.
@@ -216,14 +223,15 @@ A task with smaller parts listed under it is ticked when those parts are done.
 - [x] **P2.4** Save drafts automatically. PFG-172
 - [ ] **P2.5** Make editing comfortable on a phone. PFG-175
 - [ ] **P2.6** Test paste and touch on a real phone and list the problems.
-- [ ] **P3.1** Build Create site and Make it yours from Figma. PFG-174, STU-PG-05.02
+- [x] **P3.1** Build Create site and Make it yours from Figma. PFG-174, STU-PG-05.02
+- [x] **P3.11** Build the rest of those Figma frames: draft creation states, Add a page, page descriptions, the hero pictures and the plain step bar. PFG-174
 - [x] **P3.4** Build the Create site and Make it yours screens behind the flag.
 - [x] **P3.5** Run the Create site manual steps and record the results.
 - [x] **P3.10** Fix the Create site problems.
-- [ ] **P3.2** Raise the quality of the starters. PFG-013
-- [ ] **P3.6** Finish the restaurant starter.
-- [ ] **P3.7** Finish one portfolio starter.
-- [ ] **P3.8** Finish one services starter.
+- [x] **P3.2** Raise the quality of the starters. PFG-013
+- [x] **P3.6** Finish the restaurant starter.
+- [x] **P3.7** Finish one portfolio starter.
+- [x] **P3.8** Finish one services starter.
 - [x] **P3.9** Hide starters below that standard.
 - [x] **P3.3** Show large section previews in the site's theme. PFG-173
 - [x] **P4.1** Add the provider interface and the recipe format. PFG-021
@@ -231,21 +239,21 @@ A task with smaller parts listed under it is ticked when those parts are done.
 - [ ] **P4.3** Build the 20-brief test set and compare models. PFG-022
 - [x] **P4.4** Add the 20 briefs and a comparison runner that works without real calls.
 - [ ] **P4.5** Compare models with real calls and run the blind review.
-- [ ] **P5.1** Add Ask AI beside selected text and sections. PFG-176
+- [x] **P5.1** Add Ask AI beside selected text and sections. PFG-176
 - [x] **P5.4** Ask AI for three versions of a heading.
 - [x] **P5.5** Let the server accept an intro text change.
 - [x] **P5.6** Show Ask AI under the Intro field.
 - [x] **P5.7** Ask AI for a text block or card.
-- [ ] **P5.8** Offer three layouts of one section.
-- [ ] **P5.2** Add AI actions for pages, theme and new sites. PFG-176
-- [ ] **P5.9** Ask AI for a whole page.
-- [ ] **P5.10** Ask AI for the theme.
-- [ ] **P5.11** Ask AI for a new site.
-- [ ] **P5.3** Add AI actions for rows, media, languages and the publish check. PFG-176
-- [ ] **P5.12** Ask AI for a row.
-- [ ] **P5.13** Ask AI for photo descriptions.
-- [ ] **P5.14** Ask AI for the English and Turkish versions.
-- [ ] **P5.15** Add the publish check.
+- [x] **P5.8** Offer three layouts of one section.
+- [x] **P5.2** Add AI actions for pages, theme and new sites. PFG-176
+- [x] **P5.9** Ask AI for a whole page.
+- [x] **P5.10** Ask AI for the theme.
+- [x] **P5.11** Ask AI for a new site.
+- [x] **P5.3** Add AI actions for rows, media, languages and the publish check. PFG-176
+- [x] **P5.12** Ask AI for a row.
+- [x] **P5.13** Ask AI for photo descriptions.
+- [x] **P5.14** Ask AI for the English and Turkish versions.
+- [x] **P5.15** Add the publish check.
 - [ ] **P6.1** Run full generation as a job with progress and cancel. PFG-177
 - [ ] **P6.2** Add screenshot review and repair. PFG-177
 - [ ] **P7.1** Publish three controlled sites.
@@ -273,3 +281,13 @@ A task with smaller parts listed under it is ticked when those parts are done.
 | P3.10 | 24 Dec, problems 1, 2, 3 and 6: 99 tests in the templates and sites folders, 7 story tests, typechecks of pageforge and devstudio and Biome on changed files passed; manual steps 5 and 7 not rerun, no database run |
 | P5.6 | Behind ?editor=simple: Ask AI under Heading and Intro, undo restores only its field; 87 page-builder tests, 6 stories and typechecks of pageforge, config and devstudio passed 24 Dec; no live call, manual step 12 not run |
 | P5.7 | Behind ?editor=simple: three versions of one text or card block text, apply and one undo; 231 tests in four folders, 6 story tests and typechecks of four packages passed 24 Dec; one story screenshot at 360px; no live call; manual step 14 not run |
+| P3.1 | 25 Dec, behind ?editor=simple: look swatches, page rows, summary bar and preview panel on Make it yours, page lists on Create site cards; 31 unit and 19 story tests in the templates folder, pageforge typecheck and Biome passed; checked in Storybook at 1440 px and 390 px, light only; no database run |
+| P3.2, P3.6–P3.8 | 25 Dec: compared with the Figma designs; each finished starter now gives a footer, the restaurant no longer shows an owner instruction, and the portfolio history sits beside its heading; 899 unit and 68 story tests and typechecks of pageforge and devstudio passed; five pages checked at 1280 px and 390 px in Storybook, light only; no database run. Artwork rights (PFG-127) still open |
+| P5.1 | Parts P5.4 to P5.8 are ticked above; all Ask AI paths stay behind ?editor=simple; no live provider call and manual steps not run |
+| P3.11 | 26 Dec, behind ?editor=simple: plain step bar, design pictures, page descriptions, resumable setup, creating, failed-save and plan-limit states, and Add a page with the Menu and Contact layouts. 533 unit and 30 template story tests and typechecks of pageforge and devstudio passed; checked in Storybook at 1440 px and 390 px, light and desktop dark. Not built: Already created, Not in your plan and Created (the server gives no signal, or redirects at once) and a Private dining layout (no design yet). No database run |
+| P5.2 | Parts P5.9, P5.10 and P5.11 are ticked above; no live provider call and their manual steps are not run |
+| P5.12 | Ask AI about this page, scoped to one row, now balances two columns, changes a background, spacing, width, pin and phone visibility; other rows unchanged; 385 tests and typechecks passed 26 Dec; no live call, manual step 22b not run |
+| P5.15 | Release review lists, per included page, pictures without descriptions, sample text, vague headings and pictures over 1 MB; rules only, no AI, never blocks publishing; 753 tests, 10 stories and typechecks passed 26 Dec; manual step 29 not run |
+| P5.14 | ?editor=simple: line-by-line review, then a linked draft copy with the same layout; 726 devstudio+config tests, 8 stories, typechecks pass. No live AI call or manual check |
+| P5.13 | behind PAGEFORGE_AI_PHOTOS (off): typed and AI photo descriptions in the simple panel; switch, ownership, UI and action tests, 3 story files, typechecks pass. No live AI call or manual check |
+| P5.3 | P5.12 to P5.15 done behind their switches; tests and typechecks pass. No live AI call or manual check |

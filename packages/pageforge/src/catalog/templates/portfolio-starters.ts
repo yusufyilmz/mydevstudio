@@ -4,6 +4,7 @@ import { centered, copy, fixtureId, gallery, intro, link, list, starterPage } fr
 
 export const portfolioStarter = {
   category: "Personal and creative",
+  footer: "Lisbon · Product and web design · hello@example.com",
   id: "portfolio",
   label: "Portfolio",
   look: "mono",

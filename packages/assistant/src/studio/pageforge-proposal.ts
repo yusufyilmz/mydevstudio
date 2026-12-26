@@ -1,3 +1,4 @@
+import type { ResponseCreateParamsNonStreaming } from "openai/resources/responses/responses";
 import { z } from "zod";
 
 import { env } from "@internal/config/env";
@@ -5,7 +6,9 @@ import {
   pageCreateWire,
   pageEditWire,
   type pageLayoutOutline,
+  rowEditWire,
 } from "@internal/pageforge/pages/assistant";
+import { pageForgeLookSchema, pageForgeLooks } from "@internal/pageforge/templates";
 import {
   type PageForgeSection,
   pageForgeLayouts,
@@ -46,6 +49,17 @@ const compositionWire = headingWire.extend({
     )
     .max(6),
 });
+const lookWire = z.strictObject({
+  look: pageForgeLookSchema,
+  summary: z.string().min(1).max(500),
+});
+const translationWire = z.strictObject({
+  texts: z
+    .array(z.strictObject({ id: z.int(), text: z.string().min(1).max(12_000) }))
+    .min(1)
+    .max(150),
+});
+const photoWire = z.strictObject({ description: z.string().trim().min(1).max(240) });
 const introWire = z.strictObject({ ...metadata, body: z.string().trim().min(1).max(3000) });
 const block = z.strictObject({
   ...fields,
@@ -190,12 +204,14 @@ export class PageForgeProposalModel {
     prompt: string,
     rows: ReturnType<typeof pageLayoutOutline>,
     signal?: AbortSignal,
+    wholePage = true,
   ) {
-    const schema = rows.length ? pageEditWire : pageCreateWire;
+    const editWire = wholePage ? pageEditWire : rowEditWire;
+    const schema = rows.length ? editWire : pageCreateWire;
     const raw = await this.generate(
       JSON.stringify({ request: prompt, rows }),
       rows.length
-        ? "Propose only requested edits to the supplied rows and placements. Use the exact IDs. Pin a slot only on a two-column row, or use null to unpin. Keep every other setting unchanged. Return no operations outside the supplied selection."
+        ? "Propose only requested edits to the supplied rows and placements. Use the exact IDs. Pin a slot or balance the columns only on a two-column row, with null to unpin and leftPercent as the left column width. A background is plain, muted or card. To fix a phone layout, hide a section on the phone only when the request asks for it. Keep every other setting unchanged. Return no operations outside the supplied selection. Move a row or add a starter section only when the request asks for it, with beforeRowId as the row to put it before, or null for the end. An added section holds sample copy, so list the facts it still needs."
         : "Choose the layout and ordered, distinct starter sections for an empty page. Split places the first section on the left. Cover puts it in a full-height first row. The sections contain editable sample copy. Identify missing facts.",
       z.toJSONSchema(schema),
       signal,
@@ -215,6 +231,54 @@ export class PageForgeProposalModel {
     );
     if (create) return compositionWire.parse(raw);
     return { ...headingWire.parse(raw), body: "", services: [] };
+  }
+
+  async look(prompt: string, current: string, signal?: AbortSignal) {
+    const looks = pageForgeLooks.map(({ brand, id }) => ({ colour: brand, id }));
+    const raw = await this.generate(
+      JSON.stringify({ current, looks, request: prompt }),
+      "Choose the one supplied colour look that best fits the request, preferring a different one from the current look. Say why in one short sentence, in the language of the request.",
+      z.toJSONSchema(lookWire),
+      signal,
+    );
+    return lookWire.parse(raw);
+  }
+
+  async translate(
+    texts: readonly { label: string; text: string }[],
+    locale: "en" | "tr",
+    signal?: AbortSignal,
+  ) {
+    const language = locale === "tr" ? "Turkish" : "English";
+    const raw = await this.generate(
+      JSON.stringify({ texts: texts.map((item, id) => ({ id, ...item })) }),
+      `Translate every text into ${language}. Keep each id, the number of texts, names, numbers, prices, addresses and links exactly. Add nothing and leave nothing out. A label only says where the text is used.`,
+      z.toJSONSchema(translationWire),
+      signal,
+    );
+    const result = translationWire.parse(raw).texts;
+    if (result.length !== texts.length || result.some((item, index) => item.id !== index))
+      throw new Error("Proposal incomplete");
+    return result.map((item) => item.text);
+  }
+
+  /** The only call that sends a picture. The caller decides whether that is allowed. */
+  async photo(png: string, locale: "en" | "tr", signal?: AbortSignal) {
+    const language = locale === "tr" ? "Turkish" : "English";
+    const raw = await this.generate(
+      [
+        {
+          content: [
+            { detail: "low", image_url: `data:image/png;base64,${png}`, type: "input_image" },
+          ],
+          role: "user",
+        },
+      ],
+      `Describe this photo in ${language} for someone who cannot see it, in one sentence of at most 150 characters. Say only what is visible. Do not name people or guess who or where it shows.`,
+      z.toJSONSchema(photoWire),
+      signal,
+    );
+    return photoWire.parse(raw).description;
   }
 
   async intro(
@@ -248,7 +312,7 @@ export class PageForgeProposalModel {
   }
 
   private async generate(
-    input: string,
+    input: ResponseCreateParamsNonStreaming["input"],
     instructions: string,
     schema: Record<string, unknown>,
     signal?: AbortSignal,

@@ -1,6 +1,6 @@
 # Platform page
 
-For product pages such as the homepage, pricing, legal and sign-in. The root layout already draws the frame; the [chrome rule](../../../../apps/devstudio/src/lib/site/page-chrome.ts) picks each URL's header and footer.
+For product pages such as the homepage, pricing, legal and sign-in. The root layout already draws the frame; the [platform slots](../../../../apps/devstudio/src/app/@header/(platform)/page.tsx) under `@header` and `@footer` give each URL its header and footer. Add a `page.tsx` to both for a new page.
 
 1. Read [product direction](../../repo-product-direction/SKILL.md). Match claims to the [feature inventory](../../../../docs/features.md).
 2. Add the route under `apps/devstudio/src/app/(platform)` and the screen under `apps/devstudio/src/components/platform/<page>`. Keep the English and Turkish routes on one shared screen.

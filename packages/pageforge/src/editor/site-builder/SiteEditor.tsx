@@ -25,6 +25,7 @@ import { pageForgeStarters, pageForgeTemplateKey } from "../../catalog/templates
 import { SiteHandleField, SiteNameField } from "../shared/SiteFields";
 import { NavigationEditor } from "./NavigationEditor";
 import { SiteBuilder } from "./SiteBuilder";
+import type { SiteLookActions } from "./SiteLookAssistant";
 import type { SaveSiteTheme } from "./SiteThemeComparison";
 import { SiteMode } from "./SiteTools";
 import { sitePanel } from "./styles";
@@ -112,6 +113,7 @@ export function SiteEditor({
   error,
   save,
   saveTheme,
+  lookAssistant,
   manage,
   addTemplate,
   images,
@@ -150,6 +152,7 @@ export function SiteEditor({
   error?: string;
   save: (form: FormData) => Promise<void>;
   saveTheme?: SaveSiteTheme;
+  lookAssistant?: SiteLookActions;
   manage: Manage;
   addTemplate: (form: FormData) => Promise<void>;
   images?: React.ReactNode;
@@ -235,6 +238,7 @@ export function SiteEditor({
       initial={{ ...settings.appearance, mode: settings.theme }}
       key={site.id}
       links={{ create: links.create, release: links.release, sites: links.sites }}
+      lookAssistant={lookAssistant}
       more={
         <>
           <nav aria-label="Site tools">

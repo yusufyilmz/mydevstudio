@@ -658,6 +658,7 @@ const waitlist: Starter = {
 
 const repairs: Starter = {
   category: "Business",
+  footer: "Riverside and nearby streets · Monday to Saturday, 08:00 – 18:00",
   id: "local-service",
   label: "Local Service",
   look: "calm",

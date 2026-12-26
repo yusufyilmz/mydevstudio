@@ -11,7 +11,6 @@ import { Button, buttonVariants } from "../../actions/button";
 import { cardVariants } from "../../cards/card";
 import { cn } from "../../styles/cn";
 import { Typography } from "../../typography/typography";
-import { safeLink } from "../../utils/safe-link";
 import { getSocialWork } from "./social-work";
 import { isMediaUrl, isNativeVideo } from "./sources";
 
@@ -27,24 +26,36 @@ type MediaBaseProps = Omit<ComponentProps<"figure">, "children" | "ref" | "title
   caption?: string;
   /** A cover fills a caller-sized frame without the card surface. */
   presentation?: "card" | "cover";
-  /** Fetch the preview image eagerly at high priority. */
+  /** Preload the cover image at high priority. Use for the one image above the fold. */
   priority?: boolean;
   /** Optional editorial copy below the media. The image description stays independent. */
   details?: PreviewDetails;
   loadLabel?: string;
   unloadLabel?: string;
+  /** Shown above the title when the image is missing or fails to load. */
+  unavailableLabel?: string;
 };
 
 type MediaSourceProps = {
-  /** Describes the media: image description, video name and link text. */
+  /**
+   * Describes the media: image description, video name and link text. Pass an empty string for a
+   * decorative image; it then shows no message when it fails to load.
+   */
   title: string;
   /** Public Instagram or Pinterest post. Opens in a new tab; no feed is loaded. */
   sourceUrl?: string;
   /** Cover image. Only http(s) and same-origin paths render. */
   imageUrl?: string;
+  /**
+   * How wide the cover is shown, such as `100vw`. Next.js then serves resized copies through the
+   * app server, so remote hosts must be in `images.remotePatterns`. Omit to load the URL directly.
+   */
+  sizes?: string;
   /** Eleven-character YouTube video ID. The embed loads only after consent. */
   youtubeId?: string;
+  /** Video file. Only http(s) and same-origin paths render. */
   videoUrl?: string;
+  /** WebVTT captions. Serve them from the page's own origin; browsers block other origins. */
   captionsUrl?: string;
   children?: never;
 };
@@ -55,6 +66,7 @@ type MediaCustomProps = {
   children: ReactNode;
   sourceUrl?: never;
   imageUrl?: never;
+  sizes?: never;
   youtubeId?: never;
   videoUrl?: never;
   captionsUrl?: never;
@@ -96,8 +108,10 @@ function MediaContent({
   sourceUrl,
   presentation = "card",
   priority = false,
+  sizes,
   loadLabel = "Load YouTube video",
   unloadLabel = "Unload video",
+  unavailableLabel = "Media unavailable",
   className,
   ...props
 }: MediaProps) {
@@ -137,7 +151,7 @@ function MediaContent({
           preload="none"
         >
           <source src={native} />
-          {captionsUrl && safeLink(captionsUrl) && (
+          {isMediaUrl(captionsUrl) && (
             <track default kind="captions" label="Captions" src={captionsUrl} />
           )}
         </video>
@@ -149,6 +163,8 @@ function MediaContent({
           imageUrl={imageUrl}
           label={label}
           priority={priority}
+          sizes={sizes}
+          unavailableLabel={unavailableLabel}
         />
       )}
       {video && (
@@ -177,12 +193,16 @@ function CoverImage({
   imageUrl,
   label,
   hasSource,
+  sizes,
+  unavailableLabel,
 }: {
   imageUrl?: string;
+  sizes?: string;
   label: string;
   cover: boolean;
   priority: boolean;
   hasSource: boolean;
+  unavailableLabel: string;
 }) {
   const [imageFailed, setImageFailed] = useState(false);
   const image = isMediaUrl(imageUrl);
@@ -197,7 +217,7 @@ function CoverImage({
           }
           data-slot="media-cover"
         >
-          {/* Unoptimized: the visitor's browser loads the caller's URL directly, never the app server. */}
+          {/* Without `sizes` the visitor's browser loads the caller's URL directly, never the app server. */}
           <Image
             alt={label}
             className={
@@ -207,16 +227,18 @@ function CoverImage({
             }
             fetchPriority={priority ? "high" : undefined}
             height={800}
-            loading={priority ? "eager" : "lazy"}
+            loading={priority ? undefined : "lazy"}
             onError={() => setImageFailed(true)}
+            preload={priority}
             referrerPolicy="no-referrer"
+            sizes={sizes}
             src={imageUrl}
-            unoptimized
+            unoptimized={!sizes}
             width={1200}
           />
         </div>
       )}
-      {(image ? imageFailed : !hasSource) && (
+      {label && (image ? imageFailed : !hasSource) && (
         <div className="flex items-start gap-sm wrap-anywhere" role="status">
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
             <ImageOff aria-hidden="true" className="size-4.5" />
@@ -227,10 +249,10 @@ function CoverImage({
               className="font-mono text-xs leading-4 font-medium tracking-[0.06em] text-muted-foreground"
               variant="inherit"
             >
-              Media unavailable
+              {unavailableLabel}
             </Typography>
             <Typography as="p" className="text-sm text-muted-foreground" variant="inherit">
-              {imageFailed ? `Image unavailable: ${label}.` : label}
+              {label}
             </Typography>
           </div>
         </div>
@@ -280,6 +302,11 @@ function MediaDetails({ label, title, description, link }: PreviewDetails) {
   );
 }
 
+/** The clicked button leaves the page when the panel changes, so its replacement takes focus. */
+function focusReplacement(button: HTMLButtonElement | null) {
+  button?.focus({ preventScroll: true });
+}
+
 function VideoPanel({
   video,
   title,
@@ -327,7 +354,7 @@ function VideoPanel({
               ? "If playback is unavailable or blocked, open the original video below."
               : "Loading YouTube. If it is blocked or unavailable, open the original below."}
           </Typography>
-          <Button onClick={() => setState("unloaded")} variant="outline">
+          <Button onClick={() => setState("unloaded")} ref={focusReplacement} variant="outline">
             {unloadLabel}
           </Button>
         </>
@@ -340,6 +367,7 @@ function VideoPanel({
           <Button
             aria-label={`${loadLabel}: ${title}`}
             onClick={() => setState("loading")}
+            ref={state === "unloaded" ? focusReplacement : undefined}
             variant="primary"
           >
             {loadLabel}
