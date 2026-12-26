@@ -1,5 +1,11 @@
 # @mystudio/devtools
 
+## 2.6.0
+
+### Minor Changes
+
+- 60d199a: Refactors
+
 ## 2.5.1
 
 ### Patch Changes

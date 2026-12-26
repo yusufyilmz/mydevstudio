@@ -1,6 +1,6 @@
 {
   "name": "@mystudio/ui",
-  "version": "5.2.1",
+  "version": "5.3.0",
   "description": "React components, themes and Tailwind CSS styles for Next.js apps.",
   "repository": {
     "type": "git",
