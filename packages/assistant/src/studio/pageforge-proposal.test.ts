@@ -24,6 +24,26 @@ const hero = {
 } satisfies PageForgeSection;
 
 describe("PageForge assistant proposals", () => {
+  it("describes a photo from the picture alone, at low detail and without storing it", async () => {
+    const generate = vi.fn().mockResolvedValue({
+      output_text: JSON.stringify({ description: "A map on a table" }),
+      status: "completed",
+    });
+    const model = new PageForgeProposalModel({ generate } as unknown as AssistantService);
+
+    await expect(model.photo("cG5n", "tr")).resolves.toBe("A map on a table");
+
+    const request = generate.mock.calls[0]?.[1];
+    expect(request.input).toEqual([
+      {
+        content: [{ detail: "low", image_url: "data:image/png;base64,cG5n", type: "input_image" }],
+        role: "user",
+      },
+    ]);
+    expect(request.instructions).toContain("Turkish");
+    expect(request.store).toBe(false);
+  });
+
   it("bounds layout output to registered sections and rejects unrequested page data", async () => {
     const generate = vi.fn();
     const model = new PageForgeProposalModel({ generate } as unknown as AssistantService);

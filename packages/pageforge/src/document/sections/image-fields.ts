@@ -9,6 +9,8 @@ export type SectionImageField = {
   /** "cover" or the ID of the block that shows the image. */
   scope: string;
   assetId: string;
+  alt: string;
+  /** With the same asset ID, only the description changes. */
   command: (asset: Asset) => SectionCommand;
 };
 
@@ -26,6 +28,7 @@ function blockImages(node: PageForgeSectionNode): SectionImageField[] {
       if (!media) return [];
       return [
         {
+          alt: media.alt,
           assetId: media.assetId,
           command: (asset) => ({
             changes: { kind, media: swap(media, asset) },
@@ -38,6 +41,7 @@ function blockImages(node: PageForgeSectionNode): SectionImageField[] {
     }
     case "gallery":
       return node.images.map((image) => ({
+        alt: image.alt,
         assetId: image.assetId,
         command: (asset) => ({ id: image.id, item: swap(image, asset), type: "replace-item" }),
         scope,
@@ -48,6 +52,7 @@ function blockImages(node: PageForgeSectionNode): SectionImageField[] {
         if (!media) return [];
         return [
           {
+            alt: media.alt,
             assetId: media.assetId,
             command: (asset: Asset) => ({
               id: item.id,
@@ -72,6 +77,7 @@ export function sectionImageFields(
   const own: SectionImageField[] = cover?.enabled
     ? [
         {
+          alt: cover.alt,
           assetId: cover.assetId,
           command: (asset) => ({ fields: { cover: swap(cover, asset) }, type: "set" }),
           scope: "cover",

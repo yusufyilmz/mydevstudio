@@ -2,6 +2,8 @@
 
 import { type RefObject, useEffect, useRef, useState } from "react";
 
+import type { PageForgeSettings } from "@internal/types/page";
+
 import { trimStarterDesign } from "../../catalog/templates/instantiate-design";
 import { type PageForgeLookId, pageForgeLookAppearance } from "../../catalog/templates/looks";
 import { starterArtworkIds, starterArtworkUrl } from "../../catalog/templates/starter-artwork";
@@ -44,7 +46,9 @@ function useFitScale(ref: RefObject<HTMLDivElement | null>, width: number) {
 export function StarterPreview({
   device = "desktop",
   look,
+  pageKey,
   pages,
+  site,
   size = "card",
   starter,
   title,
@@ -57,11 +61,15 @@ export function StarterPreview({
   pages?: readonly string[];
   /** The site name in the preview's header. Defaults to the made-up business or the starter. */
   title?: string;
+  /** The page to draw. Defaults to the first one. */
+  pageKey?: string;
+  /** Draws the page as part of an existing site: its name, look, menu and footer. */
+  site?: { settings: PageForgeSettings; labels: Readonly<Record<string, string>> };
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const width = designWidth[device];
   const scale = useFitScale(ref, width);
-  const home = starter.pages[0];
+  const home = pageKey ? starter.pages.find(({ key }) => key === pageKey) : starter.pages[0];
   if (!home) return null;
   const chosen = look ?? starter.look;
   const appearance = chosen ? pageForgeLookAppearance(chosen) : undefined;
@@ -91,20 +99,26 @@ export function StarterPreview({
           content={content}
           embedded
           // The preview is inert, so a page link only has to exist for the menu to list it.
-          hrefForPage={(id) => (linked.includes(id) ? `#preview-${id}` : undefined)}
+          hrefForPage={(id) => (site || linked.includes(id) ? `#preview-${id}` : undefined)}
           mediaPlaceholders
-          navigationLabels={Object.fromEntries(
-            included.map((item) => [item.id, item.document.title]),
-          )}
+          navigationLabels={
+            site?.labels ??
+            Object.fromEntries(included.map((item) => [item.id, item.document.title]))
+          }
           pageId={home.id}
-          settings={{
-            appearance,
-            homePageId: home.id,
-            navigation: pages ? linked : [],
-            schemaVersion: 1,
-            theme: "light",
-            title: title ?? starter.siteName ?? starter.label,
-          }}
+          settings={
+            site
+              ? { ...site.settings, theme: "light" }
+              : {
+                  appearance,
+                  footer: starter.footer,
+                  homePageId: home.id,
+                  navigation: pages ? linked : [],
+                  schemaVersion: 1,
+                  theme: "light",
+                  title: title ?? starter.siteName ?? starter.label,
+                }
+          }
         />
       </div>
     </div>

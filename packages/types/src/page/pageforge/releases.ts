@@ -55,6 +55,8 @@ export const pageForgeReviewSchema = z.object({
       visible: z.boolean(),
     }),
   ),
+  // Absent until the database has the sample content migration.
+  sampleFooter: z.boolean().optional(),
   samples: z.array(z.string()),
   settings: pageForgeSettingsSchema,
   token: z.string().regex(/^[a-f0-9]{32}$/),

@@ -16,7 +16,8 @@ describe("StarterPreview", () => {
     const preview = container.querySelector("[data-starter-preview]");
     expect(preview).not.toBeNull();
     expect(preview?.getAttribute("aria-hidden")).toBe("true");
-    expect(screen.getByText("Olive & Ember")).toBeTruthy();
+    // Once in the site header and once in the footer.
+    expect(screen.getAllByText("Olive & Ember")).toHaveLength(2);
   });
 
   it("shows the finished design with its pictures in the colours it was drawn in", () => {

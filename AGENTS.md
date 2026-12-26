@@ -134,7 +134,7 @@ When the Superpowers skills are installed, use `brainstorming` for open design c
 | Implement or debug Studio features and shared packages | [repo-development](.agents/skills/repo-development/SKILL.md) |
 | Use @mystudio/ui components, styles or scoped themes in an app | [using-mystudio-ui](.agents/skills/using-mystudio-ui/SKILL.md) |
 | Integrate @mystudio/services or replace a local helper | [using-mystudio-services](.agents/skills/using-mystudio-services/SKILL.md) |
-| Add or restructure a page, its heading, width or background | [developing-page](.agents/skills/developing-page/SKILL.md) |
+| Add or restructure a page, its heading, width or background, or set up an app layout and page effects | [developing-page](.agents/skills/developing-page/SKILL.md) |
 | Build UI and document its states | [repo-ui](.agents/skills/repo-ui/SKILL.md) → [repo-storybook](.agents/skills/repo-storybook/SKILL.md) |
 | Change site sections or PageForge blocks | [repo-sections](.agents/skills/repo-sections/SKILL.md) |
 | Plan, design, review or organize work in Figma | [design-review](.agents/skills/design-review/SKILL.md) |

@@ -344,7 +344,7 @@ Check screens and templates on the [live Figma pages](#figma-library). Use the [
 
 | Decision | Check |
 | --- | --- |
-| What should it look like? | The approved master and its [design review record](public-packages/ui/docs/figma/ui-migration-register.csv). |
+| What should it look like? | The approved master and the Notion task linked in its [register row](public-packages/ui/docs/figma/ui-migration-register.csv). |
 | How does it behave? | The component, tests and [Storybook](http://localhost:6006/) interactions in the active theme. |
 | Which values can change? | The [semantic tokens](public-packages/ui/src/styles/tokens/index.css), [appearance options](public-packages/ui/src/theme/variables/options.ts) and [theme presets](public-packages/ui/src/theme/variables/presets.ts). |
 | Where does saved content belong? | The [PageForge section contract](packages/pageforge/docs/section-contract.md) and [app integration guide](docs/reference/shared-packages.md#mystudio-integration). |
@@ -1495,7 +1495,7 @@ These were proposals at handoff. Check current imports and ownership before cons
 
 - [ ] Compare light, dark and one alternate theme at desktop and phone widths. Include long labels, hover, keyboard focus, disabled controls and reduced motion.
 - [ ] Verify existing instances after any category moves. Check component properties, links and Code Connect mappings before publishing.
-- [ ] Record any remaining differences in the [migration register](public-packages/ui/docs/figma/ui-migration-register.csv). The [manual guide](docs/testing/manual-testing.md) has the browser checks. Passing stories do not establish Figma parity.
+- [ ] Record any remaining differences in the Notion task linked in the [migration register](public-packages/ui/docs/figma/ui-migration-register.csv). The [manual guide](docs/testing/manual-testing.md) has the browser checks. Passing stories do not establish Figma parity.
 
 ## Foundation verification for December 2026
 

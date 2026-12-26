@@ -30,6 +30,24 @@ describe("sectionImageFields", () => {
     expect(changed.document.cover).toMatchObject({ alt: "New photo", caption: "Kept" });
   });
 
+  it("reports each description and changes only it for the same photo", () => {
+    const section = services();
+    section.document.cover = { ...old, caption: "Kept", enabled: true };
+    const [field] = sectionImageFields(section);
+
+    const changed = applySectionCommands(section, [
+      field!.command({ id: field!.assetId, label: "A map on a table" }),
+    ]);
+
+    expect(field!.alt).toBe("Old");
+    expect(changed.document.cover).toEqual({
+      ...old,
+      alt: "A map on a table",
+      caption: "Kept",
+      enabled: true,
+    });
+  });
+
   it("leaves out a hidden cover", () => {
     const section = services();
     section.document.cover = { ...old, enabled: false };

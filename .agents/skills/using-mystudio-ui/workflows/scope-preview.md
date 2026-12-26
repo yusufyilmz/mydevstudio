@@ -1,6 +1,6 @@
 # Scope a preview or portal
 
-1. Wrap the smallest region in `ThemeScopeProvider` from `@mystudio/ui/theme-scope`. Put `theme`, `brand` and resolved `mode` on the scope. Use `appearance={{ spacing: "compact" }}` for density alone. Resolve System at the root.
+1. Wrap the smallest region in `ThemeScopeProvider` from `@mystudio/ui/theme/providers`. Put `theme`, `brand` and resolved `mode` on the scope. Use `appearance={{ spacing: "compact" }}` for density alone. Resolve System at the root.
 2. The package overlays, such as `DropdownMenu`, already forward the scope. In custom portal content call `useThemeScope()` below the provider. Spread the attributes on the detached surface and merge its styles with the returned `style`.
 3. Compare computed colors on trigger, open menu, sibling and root. If a change escapes the preview, remove only your override and retest. A dark ancestor can still match a light preview.
 

@@ -10,6 +10,7 @@ const backHref = `/studio/sites/templates?starter=${starter.id}`;
 const meta = {
   args: {
     backHref,
+    footer: starter.footer,
     label: starter.label,
     look: starter.look,
     pages: starter.pages.map((page) => ({

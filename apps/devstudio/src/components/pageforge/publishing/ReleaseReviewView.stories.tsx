@@ -60,6 +60,17 @@ export const FirstPublication: Story = {
     await expect(args.change).toHaveBeenCalledOnce();
   },
 };
+export const SampleContent: Story = {
+  args: { review: { ...draft, sampleFooter: true, samples: ["Home", "Home", "Menu"] } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/starter content remains on Home, Menu/)).toBeVisible();
+    await expect(canvas.getByText(/footer still shows sample details/)).toBeVisible();
+  },
+};
+export const ThingsToFix: Story = {
+  args: { checks: { home: ["imageDescription", "placeholder", "heading", "heavyImage"] } },
+};
+
 export const Live: Story = { args: { result: "publish", review: live } };
 export const Restored: Story = {
   args: { locale: "tr", result: "restore", review: { ...live, active: "previous" } },

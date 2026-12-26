@@ -22,6 +22,7 @@ function designOf(id: string, key = "intro") {
     pageId: page.id,
     settings: {
       appearance,
+      footer: starter.footer,
       homePageId: starter.pages[0]?.id ?? null,
       navigation: starter.pages.map((entry) => entry.id),
       schemaVersion: 1 as const,

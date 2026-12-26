@@ -397,6 +397,7 @@
       "interruptible": true,
       "passThroughEnv": [
         "DATABASE_URL",
+        "PAGEFORGE_AI_PHOTOS",
         "PAGEFORGE_BUILDER",
         "SUPABASE_DB_URL",
         "WEB_PUSH_PRIVATE_KEY",

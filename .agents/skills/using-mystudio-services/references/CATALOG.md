@@ -51,7 +51,7 @@ See the [usage example](../../../../public-packages/services/README.md#browser-s
 
 ## Notifications
 
-Notification imports work without React, Supabase or a database client. Apps own authorization, persistence, scheduling and their manifest. The companion `@mystudio/ui/socials/notification-preferences` accepts presentation props and callbacks; it does not choose an API or store subscriptions.
+Notification imports work without React, Supabase or a database client. Apps own authorization, persistence, scheduling and their manifest. The companion `@mystudio/ui/notification-preferences` accepts presentation props and callbacks; it does not choose an API or store subscriptions.
 
 <!-- BEGIN:service-catalog -->
 

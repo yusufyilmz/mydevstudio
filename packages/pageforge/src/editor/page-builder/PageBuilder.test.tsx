@@ -854,7 +854,7 @@ describe("Page layout proposals", () => {
   }
 
   async function review() {
-    click("Suggest layout");
+    click("Ask AI about this page");
     fireEvent.change(screen.getByRole("textbox", { name: "Describe the change" }), {
       target: { value: "Hide services" },
     });
@@ -881,6 +881,20 @@ describe("Page layout proposals", () => {
     expect(screen.getByText("Unsaved changes")).toBeTruthy();
     click("Undo");
     expect(screen.getByText("Saved draft")).toBeTruthy();
+  });
+
+  it("warns about sample copy only when a proposal adds a section", async () => {
+    const { after, props, assistant } = layout();
+    const sample = /New sections use sample content/;
+    render(<PageBuilder {...props} pageAssistant={assistant} />);
+    await review();
+    expect(screen.queryByText(sample)).toBeNull();
+    click("Edit prompt");
+    const added = createStartingLayout("Alex", { layout: "single", sections: ["Contact"] }).design;
+    after.document.groups.push(...added.document.groups);
+    after.sections.push(...added.sections);
+    click("Generate proposal");
+    expect(await screen.findByText(sample)).toBeTruthy();
   });
 
   it("leaves history untouched when a layout proposal is dismissed", async () => {
@@ -1139,6 +1153,8 @@ describe("the simple editor", () => {
     expect(preview?.querySelector("[data-theme=dark], .dark, [data-mode=dark]")).toBeTruthy();
     expect(preview?.textContent).toContain("What we fix");
     expect(preview?.textContent).not.toContain("Dining");
+    const closing = dialog.querySelector("[data-ready-section=closing]");
+    expect(closing?.textContent).toContain("Start a conversation");
     // Only a site with photos can fill these.
     expect(dialog.querySelector("[data-ready-section=projects]")).toBeNull();
     expect(dialog.textContent).toContain("Add a photo to your site");

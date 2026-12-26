@@ -6,9 +6,11 @@ import { CreateSiteScreen } from "./CreateSiteScreen";
 const meta = {
   args: {
     action: fn(async () => ({ title: "" })),
+    owner: "story",
     requestId: "10000000-0000-4000-8000-000000000009",
     sitesPath: "/studio/sites",
   },
+  beforeEach: () => window.sessionStorage.removeItem("pageforge.start.story"),
   component: CreateSiteScreen,
   parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof CreateSiteScreen>;
@@ -61,5 +63,22 @@ export const FilteredByCategory: Story = {
     await expect(
       canvas.getByRole("button", { name: "Business" }).getAttribute("aria-pressed"),
     ).toBe("true");
+  },
+};
+
+export const UnfinishedSetup: Story = {
+  beforeEach: () =>
+    window.sessionStorage.setItem(
+      "pageforge.start.story",
+      JSON.stringify({
+        handle: "",
+        look: "warm",
+        pages: ["intro", "menu"],
+        starter: "restaurant-menu",
+        title: "Fictional Table",
+      }),
+    ),
+  play: async ({ canvas }) => {
+    await canvas.findByRole("link", { name: "Resume" });
   },
 };

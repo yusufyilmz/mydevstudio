@@ -17,7 +17,7 @@ Business decisions and persistence belong in the owning feature or [internal ser
 | Read bytes once | [Billing webhook](../../../../apps/devstudio/src/app/api/billing/webhook/route.ts) | [read-body](../../../../public-packages/services/src/http/read-body.ts) |
 | Meter requests | [Request policy](../../../../packages/lib/src/services/rate-limiter/request-limits.ts) owns the counters. | [rate-limiter](../../../../public-packages/services/src/rate-limiter/rate-limiter.ts) |
 | Browser state | Studio and portfolio theme stores | [browser-storage](../../../../public-packages/services/src/storage/browser-storage.ts), [account-preferences](../../../../public-packages/services/src/storage/account-preferences.ts) |
-| Web Push | [Fitness client](../../../../apps/devstudio/src/lib/fitness/push.ts), [worker route](../../../../apps/devstudio/src/app/studio/fitness/notifications/worker.js/route.ts), [delivery](../../../../packages/lib/src/services/fitness-notifications/index.ts) | [server](../../../../public-packages/services/src/notifications/server.ts) |
+| Web Push | [Fitness client](../../../../apps/devstudio/src/lib/fitness/push.ts), [worker route](../../../../apps/devstudio/src/app/(studio-internal)/studio/fitness/notifications/worker.js/route.ts), [delivery](../../../../packages/lib/src/services/fitness-notifications/index.ts) | [server](../../../../public-packages/services/src/notifications/server.ts) |
 
 ## Current limits
 

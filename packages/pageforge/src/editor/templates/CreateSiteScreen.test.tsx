@@ -18,10 +18,20 @@ function blankAction() {
 }
 
 describe("CreateSiteScreen", () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    window.sessionStorage.clear();
+  });
 
   it("suggests designs for a description without calling any model", () => {
-    render(<CreateSiteScreen action={blankAction()} requestId={requestId} sitesPath={sitesPath} />);
+    render(
+      <CreateSiteScreen
+        action={blankAction()}
+        owner="owner-1"
+        requestId={requestId}
+        sitesPath={sitesPath}
+      />,
+    );
     fireEvent.change(screen.getByRole("textbox", { name: "Describe your site" }), {
       target: { value: "a menu for our restaurant" },
     });
@@ -39,6 +49,7 @@ describe("CreateSiteScreen", () => {
       <CreateSiteScreen
         action={blankAction()}
         locale={locale}
+        owner="owner-1"
         requestId={requestId}
         sitesPath={sitesPath}
       />,
@@ -51,14 +62,40 @@ describe("CreateSiteScreen", () => {
   });
 
   it("previews a design in the simple editor's version", () => {
-    render(<CreateSiteScreen action={blankAction()} requestId={requestId} sitesPath={sitesPath} />);
+    render(
+      <CreateSiteScreen
+        action={blankAction()}
+        owner="owner-1"
+        requestId={requestId}
+        sitesPath={sitesPath}
+      />,
+    );
     expect(screen.getAllByRole("link", { name: "Preview" })[0]?.getAttribute("href")).toBe(
       `${sitesPath}/templates?starter=restaurant-menu&preview=1&editor=simple`,
     );
   });
 
+  it("lists the pages each design comes with", () => {
+    render(
+      <CreateSiteScreen
+        action={blankAction()}
+        owner="owner-1"
+        requestId={requestId}
+        sitesPath={sitesPath}
+      />,
+    );
+    expect(screen.getByText("Home · Menu")).toBeTruthy();
+  });
+
   it("says so when nothing matches", () => {
-    render(<CreateSiteScreen action={blankAction()} requestId={requestId} sitesPath={sitesPath} />);
+    render(
+      <CreateSiteScreen
+        action={blankAction()}
+        owner="owner-1"
+        requestId={requestId}
+        sitesPath={sitesPath}
+      />,
+    );
     fireEvent.change(screen.getByRole("textbox", { name: "Describe your site" }), {
       target: { value: "zzzz qqqq" },
     });
@@ -68,7 +105,14 @@ describe("CreateSiteScreen", () => {
 
   it("starts a blank private draft with the request ID and the simple editor flag", async () => {
     const action = blankAction();
-    render(<CreateSiteScreen action={action} requestId={requestId} sitesPath={sitesPath} />);
+    render(
+      <CreateSiteScreen
+        action={action}
+        owner="owner-1"
+        requestId={requestId}
+        sitesPath={sitesPath}
+      />,
+    );
     fireEvent.change(screen.getByRole("textbox", { name: "Start with a blank page" }), {
       target: { value: "Seasonal menu" },
     });
@@ -81,14 +125,28 @@ describe("CreateSiteScreen", () => {
   });
 
   it("offers the existing gallery for every template", () => {
-    render(<CreateSiteScreen action={blankAction()} requestId={requestId} sitesPath={sitesPath} />);
+    render(
+      <CreateSiteScreen
+        action={blankAction()}
+        owner="owner-1"
+        requestId={requestId}
+        sitesPath={sitesPath}
+      />,
+    );
     expect(screen.getByRole("link", { name: "See all templates" }).getAttribute("href")).toBe(
       `${sitesPath}/templates`,
     );
   });
 
   it("offers only the finished designs, the restaurant first", () => {
-    render(<CreateSiteScreen action={blankAction()} requestId={requestId} sitesPath={sitesPath} />);
+    render(
+      <CreateSiteScreen
+        action={blankAction()}
+        owner="owner-1"
+        requestId={requestId}
+        sitesPath={sitesPath}
+      />,
+    );
     const hrefs = screen
       .getAllByRole("link", { name: "Use this design" })
       .map((link) => link.getAttribute("href") ?? "");
@@ -100,11 +158,57 @@ describe("CreateSiteScreen", () => {
   });
 
   it("names each design briefly and gives its category as one short line", () => {
-    render(<CreateSiteScreen action={blankAction()} requestId={requestId} sitesPath={sitesPath} />);
+    render(
+      <CreateSiteScreen
+        action={blankAction()}
+        owner="owner-1"
+        requestId={requestId}
+        sitesPath={sitesPath}
+      />,
+    );
     expect(screen.getByRole("heading", { name: "Olive & Ember" })).toBeTruthy();
     expect(screen.getAllByText("Restaurant and QR Menu").length).toBeGreaterThan(0);
     expect(
       screen.queryByRole("heading", { name: "Ship your roadmap, not status updates" }),
     ).toBeNull();
+  });
+
+  it("offers to pick up an unfinished setup of the same account only", () => {
+    window.sessionStorage.setItem(
+      "pageforge.start.owner-1",
+      JSON.stringify({
+        handle: "",
+        look: "warm",
+        pages: ["intro", "menu"],
+        starter: "restaurant-menu",
+        title: "Fictional Table",
+      }),
+    );
+    const view = render(
+      <CreateSiteScreen
+        action={blankAction()}
+        owner="owner-2"
+        requestId={requestId}
+        sitesPath={sitesPath}
+      />,
+    );
+    expect(screen.queryByText("Pick up where you left off")).toBeNull();
+    view.unmount();
+
+    render(
+      <CreateSiteScreen
+        action={blankAction()}
+        owner="owner-1"
+        requestId={requestId}
+        sitesPath={sitesPath}
+      />,
+    );
+    expect(screen.getByText(/“Fictional Table” · .* · 2 pages/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Resume" }).getAttribute("href")).toBe(
+      `${sitesPath}/templates?starter=restaurant-menu&editor=simple`,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Start over" }));
+    expect(screen.queryByText("Pick up where you left off")).toBeNull();
+    expect(window.sessionStorage.getItem("pageforge.start.owner-1")).toBeNull();
   });
 });

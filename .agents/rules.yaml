@@ -44,7 +44,7 @@ skillRoutes:
   Implement or debug Studio features and shared packages: [ repo-development ]
   Use @mystudio/ui components, styles or scoped themes in an app: [ using-mystudio-ui ]
   Integrate @mystudio/services or replace a local helper: [ using-mystudio-services ]
-  Add or restructure a page, its heading, width or background: [ developing-page ]
+  Add or restructure a page, its heading, width or background, or set up an app layout and page effects: [ developing-page ]
   Build UI and document its states: [ repo-ui, repo-storybook ]
   Change site sections or PageForge blocks: [ repo-sections ]
   Plan, design, review or organize work in Figma: [ design-review ]

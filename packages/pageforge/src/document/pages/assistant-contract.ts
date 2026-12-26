@@ -43,4 +43,5 @@ export {
   pageLayoutInput,
   pageLayoutOutline,
   reviewPageLayout,
+  rowEditWire,
 } from "./layout-proposal";

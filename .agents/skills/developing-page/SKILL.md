@@ -1,6 +1,6 @@
 ---
 name: developing-page
-description: "Use when adding a page or route screen, restructuring one, setting a page width, heading or background, or replacing hand-written main and header markup, in Studio, product pages, public sites or another app that uses @mystudio/ui."
+description: "Use when adding a page or route screen, restructuring one, setting a page width, heading or background, building an app's root layout or AppLayout, passing PageLayout or PageProviders props, a site header or footer, adding page effects such as confetti, scroll progress or a mouse glow, or replacing hand-written main and header markup, in Studio, product pages, public sites or another app that uses @mystudio/ui."
 ---
 
 # Develop a page
@@ -16,6 +16,13 @@ Before choosing a layout, write one sentence: who reads this page, what they dec
 1. If this skill's folder has `references/host.md`, read it for this repository's page types, layouts and the workflow for each.
 2. Without that file, or if no page type there matches, use the [generic page](workflows/generic-page.md) workflow. It works in any app that installs `@mystudio/ui`.
 
+Then open a reference only when the task needs it:
+
+| Task | Read |
+| --- | --- |
+| Create or change the root layout, `AppLayout`, providers, header or footer, or look up a `PageLayout` prop | [App layout](references/app-layout.md) |
+| Add a background, light, scroll, pointer, navigator, confetti or marquee effect | [Backgrounds and effects](references/backgrounds-and-effects.md) |
+
 Find a page component's import and story in the catalog of the `using-mystudio-ui` skill, or in the installed package's types. Take spacing, backgrounds and heading styles from the [design guide](../../../DESIGN.md).
 
 ## Who renders what
@@ -26,7 +33,8 @@ Find a page component's import and story in the catalog of the `using-mystudio-u
 | Header and footer | `PageLayout`'s `header` and `footer` props | The root layout; parallel route slots when they differ by URL |
 | Width and spacing | `StudioPage` or `PageMain` | Each page |
 | `h1`, description, back link, actions | `StudioPage` props or `PageHeading` | Each page |
-| Page background | The `background` prop | `StudioPage`, `PageMain` or `PageLayout` |
+| Background | The `background` prop, as a settings object | `StudioPage` or `PageMain` for one page, `PageLayout` for all |
+| Progress bar, back to top, mouse circle, section rail, confetti | `PageLayout`'s `scroll`, `pointer`, `navigator` and `celebration` props | The root layout for all pages, or the component inside one page |
 
 ## Rules for every page
 

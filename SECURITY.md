@@ -22,6 +22,7 @@ Avoid disruptive testing, account enumeration, accessing another person's record
 - Managed-portfolio transfers must retain authorization, revision conflict checks and preservation of the recipient's existing work.
 - Validate saved and imported content, including URLs and upload limits. Treat CV text and AI output as untrusted data.
 - Keep API keys, cookies, bearer tokens, uploaded documents and private profile content out of logs, error trackers and test artifacts.
+- Site photos stay in this service unless `PAGEFORGE_AI_PHOTOS=true`. With it, an owner who asks for a description sends that one photo to OpenAI with `store: false`.
 
 Only publishable or earlier anon Supabase keys belong in browser configuration. Never put secret/service-role, Redis, OpenAI or deployment tokens in `NEXT_PUBLIC_` variables.
 

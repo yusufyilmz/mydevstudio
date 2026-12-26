@@ -70,10 +70,11 @@ Visitor requests use published portfolio context. Studio proposals are reviewed 
 
 ### Studio
 
-| Name                   | Description | Import                                   | Also exports                                                                                                                                        | Source                                    |
-| ---------------------- | ----------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| AiAssistantEditor      |             | `@internal/assistant/studio/ui`          | `AiProfileEditor`, `AssistantActionsProvider`, `StudioChat`, `useAssistantActions`                                                                  | [Entry](src/studio/ui/index.ts)           |
-| PageForgeProposalModel |             | `@internal/assistant/studio`             | `PortfolioEditModel`, `answerStudioQuestion`, `buildPageForgeSiteProposal`, `editPageForgeSectionCopy`, `focusedWriting`, `studioAgentInstructions` | [Entry](src/studio/index.ts)              |
-| PageForgeProposalModel |             | `@internal/assistant/pageforge-proposal` | `buildPageForgeSiteProposal`, `editPageForgeSectionCopy`                                                                                            | [Entry](src/studio/pageforge-proposal.ts) |
+| Name                    | Description | Import                                   | Also exports                                                                                                                                        | Source                                    |
+| ----------------------- | ----------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| AiAssistantEditor       |             | `@internal/assistant/studio/ui`          | `AiProfileEditor`, `AssistantActionsProvider`, `StudioChat`, `useAssistantActions`                                                                  | [Entry](src/studio/ui/index.ts)           |
+| generatePageForgeRecipe |             | `@internal/assistant/pageforge-recipe`   | `pageRecipeBriefLimit`                                                                                                                              | [Entry](src/studio/pageforge-recipe.ts)   |
+| PageForgeProposalModel  |             | `@internal/assistant/studio`             | `PortfolioEditModel`, `answerStudioQuestion`, `buildPageForgeSiteProposal`, `editPageForgeSectionCopy`, `focusedWriting`, `studioAgentInstructions` | [Entry](src/studio/index.ts)              |
+| PageForgeProposalModel  |             | `@internal/assistant/pageforge-proposal` | `buildPageForgeSiteProposal`, `editPageForgeSectionCopy`                                                                                            | [Entry](src/studio/pageforge-proposal.ts) |
 
 <!-- END:catalog-exports -->

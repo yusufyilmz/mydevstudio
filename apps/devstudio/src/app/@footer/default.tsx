@@ -1,3 +1,3 @@
-export default function DefaultHeader() {
+export default function DefaultFooter() {
   return null;
 }

@@ -129,5 +129,7 @@ export function renderPage<T>(
 }
 
 export { pageEditor } from "./editor";
+export { pageTexts, withPageTexts } from "./page-texts";
+export { type PublishIssue, publishIssues } from "./publish-check";
 export { createStartingLayout, draftPageSlug } from "./starting-layout";
 export { type ThemeContext, themeInheritance } from "./theme-inheritance";

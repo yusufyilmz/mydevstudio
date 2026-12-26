@@ -1,6 +1,6 @@
 ---
 name: using-mystudio-ui
-description: "Use when an app needs an @mystudio/ui import, prop or variant, a control lost its styles, a theme flashes on reload, a brand hides a preset or a preview menu picks up the page colors. For shared component design or visual review use repo-ui. For page structure use developing-page."
+description: "Use when an app needs an @mystudio/ui import, prop or variant, when choosing which component, card, button, section, layout or text component fits, when setting up, reading or changing the theme, brand or dark mode, or when a control lost its styles, a theme flashes on reload, a brand hides a preset or a preview menu picks up the page colors. For shared component design or visual review use repo-ui. For page structure use developing-page."
 ---
 
 # Use @mystudio/ui in an app
@@ -21,6 +21,17 @@ For “can we use this?” give the import, relevant props and defaults, a calle
 - Read `docs/styling.md` in the package before changing styles or themes.
 - Before a visual edit follow the `repo-ui` and `repo-storybook` skills, if the repository has them.
 
+## Learn a part of the library
+
+Open one only when the task needs it.
+
+| Question | Read |
+| --- | --- |
+| Which category holds what I need? | [Categories](references/categories.md) |
+| Which card or button, and which variant? | [Cards and buttons](references/cards-and-buttons.md) |
+| How do I build a section, arrange content or set headings and text? | [Sections, layout and typography](references/sections-and-layout.md) |
+| How does the theme work, and how do I set, read or change it? | [Theme](references/theme.md) |
+
 ## Choose the workflow
 
 Find the matching row, then follow its workflow. Finish with [the checks](#verify).
@@ -30,9 +41,9 @@ Find the matching row, then follow its workflow. Finish with [the checks](#verif
 | Add, choose or replace a control | [Choose the right export](#choose-the-right-export) | Props, states and current callers | [Choose a control](workflows/choose-control.md) |
 | Missing styles in one app | The app's global stylesheet | `@mystudio/ui/foundation.css` loads once, and `@source` covers every folder with app classes | [Fix missing styles](workflows/fix-missing-styles.md) |
 | Wrong on first paint | The root layout and `themeBootstrapScript` from `@mystudio/ui/theme/document` | Initial HTML, saved version and account overrides before React mounts | [Change a theme preference](workflows/change-theme-preference.md) |
-| Wrong after mount or reset | The app's providers and `ThemeProvider` from `@mystudio/ui/theme/provider` | Route defaults and the app's single visitor store | [Change a theme preference](workflows/change-theme-preference.md) |
+| Wrong after mount or reset | The app's providers and `ThemeProvider` from `@mystudio/ui/theme/providers` | Route defaults and the app's single visitor store | [Change a theme preference](workflows/change-theme-preference.md) |
 | A brand hides the page preset, or a new theme choice | `appearanceOptions` from `@mystudio/ui/theme/appearance` | Boot script and provider use the same options | [Change a theme preference](workflows/change-theme-preference.md) |
-| Only a preview or menu is wrong | `ThemeScopeProvider` and `useThemeScope` from `@mystudio/ui/theme-scope` | Local attributes and the actual portal surface | [Scope a preview](workflows/scope-preview.md) |
+| Only a preview or menu is wrong | `ThemeScopeProvider` and `useThemeScope` from `@mystudio/ui/theme/providers` | Local attributes and the actual portal surface | [Scope a preview](workflows/scope-preview.md) |
 
 ## Choose the right export
 

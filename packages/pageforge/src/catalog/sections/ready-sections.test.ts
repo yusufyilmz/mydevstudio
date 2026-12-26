@@ -63,6 +63,12 @@ describe("ready sections", () => {
     );
   });
 
+  it("gives a menu space above and below, as it no longer follows a title", () => {
+    const [placement] = pick("menu").document.groups[0]!.slots[0]!.placements;
+
+    expect(placement!.presentation.padding).toBe("normal");
+  });
+
   it("does not repeat the form's link target when the form is added twice", () => {
     const once = insertReadySection(empty, pick("contact"));
     const twice = insertReadySection(once, pick("contact", once));

@@ -133,6 +133,24 @@ describe("PageForge draft service", () => {
     expect(mocks.rpc).toHaveBeenCalledOnce();
   });
 
+  it("sends a starter design to the function that records it as a sample", async () => {
+    const drafts = await getPageForgeDrafts();
+    const write = { ...designWrite, expectedRevision: 0 };
+    mocks.rpc.mockResolvedValueOnce({ data: 1, error: null });
+    await expect(drafts.saveStarterDesign(write)).resolves.toBe(1);
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("pageforge_save_starter_design", {
+      base_page_revision: 2,
+      payload: write.record,
+      target_page: page.id,
+      target_site: write.siteId,
+    });
+    mocks.rpc.mockResolvedValueOnce({ data: null, error: { code: "PGRST202" } });
+    await expect(drafts.saveStarterDesign(write)).rejects.toMatchObject({ code: "PGRST202" });
+    // The write schema stops a page without its source revision before any call.
+    await expect(drafts.saveStarterDesign({ ...write, basePageRevision: null })).rejects.toThrow();
+    expect(mocks.rpc).toHaveBeenCalledTimes(2);
+  });
+
   it("guards a theme update with both the owner and the complete previously read settings", async () => {
     const drafts = await getPageForgeDrafts();
     const settings = {
@@ -188,6 +206,22 @@ describe("PageForge draft service", () => {
       });
       expect((await getPageForgeDrafts()).recoveryOwner).not.toBe(owner);
     }
+  });
+
+  it("keeps the setup namespace across sign-ins but apart between accounts", async () => {
+    const owner = (await getPageForgeDrafts()).setupOwner;
+    expect(owner).toMatch(/^[a-f0-9]{64}$/);
+    const confirmed = { email_confirmed_at: "2026-01-01T00:00:00Z", id: "owner" };
+    mocks.getUser.mockResolvedValueOnce({
+      data: { user: { ...confirmed, last_sign_in_at: "2026-01-03T00:00:00Z" } },
+      error: null,
+    });
+    expect((await getPageForgeDrafts()).setupOwner).toBe(owner);
+    mocks.getUser.mockResolvedValueOnce({
+      data: { user: { ...confirmed, id: "another" } },
+      error: null,
+    });
+    expect((await getPageForgeDrafts()).setupOwner).not.toBe(owner);
   });
 
   it("validates private builder records on both sides of the owner RPC", async () => {

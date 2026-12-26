@@ -45,4 +45,23 @@ describe("NavigationMenu", () => {
     const content = screen.getByText("Templates and pages").parentElement?.parentElement;
     expect(content?.className).toContain("in-data-[viewport=false]:absolute");
   });
+
+  it("gives an inline panel the width of the bar on small screens, not of its trigger", () => {
+    const { rerender } = render(
+      <NavigationMenu aria-label="Main" viewport={false}>
+        <li>Explore</li>
+      </NavigationMenu>,
+    );
+    const bar = screen.getByRole("navigation", { name: "Main" });
+    // Radix positions inline panels against its own wrapper around the list.
+    expect(screen.getByRole("list").parentElement?.parentElement).toBe(bar);
+    expect(bar.className).toContain("max-lg:[&>div]:w-full");
+
+    rerender(
+      <NavigationMenu aria-label="Main">
+        <li>Explore</li>
+      </NavigationMenu>,
+    );
+    expect(bar.className).not.toContain("max-lg:[&>div]:w-full");
+  });
 });

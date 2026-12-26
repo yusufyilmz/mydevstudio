@@ -1,9 +1,11 @@
+import type { ChangeEventHandler } from "react";
+
 import { TextField, type TextFieldProps } from "@mystudio/ui/text-field";
 
 type SiteFieldProps = Pick<
   TextFieldProps,
   "aria-describedby" | "aria-invalid" | "defaultValue" | "placeholder"
->;
+> & { onChange?: ChangeEventHandler<HTMLInputElement>; value?: string };
 
 export function SiteNameField(props: SiteFieldProps) {
   return <TextField {...props} label="Site name" maxLength={120} name="title" required />;

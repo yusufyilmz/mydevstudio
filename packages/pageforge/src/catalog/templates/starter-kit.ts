@@ -118,6 +118,8 @@ export type Starter = {
   look?: PageForgeLookId;
   /** The made-up business in the sample copy. It names the preview, not the template. */
   siteName?: string;
+  /** The site footer of a new site. It stays true when the owner renames the site. */
+  footer?: string;
   pages: readonly StarterPage[];
 };
 

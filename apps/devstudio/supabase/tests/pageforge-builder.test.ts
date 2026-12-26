@@ -27,6 +27,14 @@ import {
   undo,
 } from "@internal/pageforge/sections";
 import {
+  designArtwork,
+  instantiatePageForgeTemplate,
+  instantiateStarterDesign,
+  pageForgeFinishedStarters,
+  pageForgeStarters,
+  pageForgeTemplateKey,
+} from "@internal/pageforge/templates";
+import {
   type PageForgeSectionDraft,
   pageForgeBuilderRecordSchema,
   pageForgeBuilderSnapshotSchema,
@@ -2368,4 +2376,297 @@ describe("Reviewed grouped releases", () => {
       await db.close();
     }
   }, 30000);
+});
+
+type FinishedStarter = (typeof pageForgeFinishedStarters)[number];
+
+const restaurant = pageForgeFinishedStarters.find(({ id }) => id === "restaurant-menu")!;
+
+/** A site made the way the simple flow makes it: the template, its pictures, then each design. */
+async function simpleSite(db: PGlite, starter: FinishedStarter = restaurant) {
+  // The seeded owner already has the one site of the free plan.
+  await db.exec(`reset role;
+    insert into public.billing_entitlements values ('${owner}','pro','active',now()-interval '1 day',now()+interval '1 day');
+    set role authenticated`);
+  const key = pageForgeTemplateKey(starter);
+  const choices = starter.pages.map((entry) => entry.key);
+  const template = instantiatePageForgeTemplate({
+    choices,
+    footer: true,
+    home: choices[0]!,
+    key,
+    title: "Fictional Table",
+  });
+  const target = (
+    await db.query<{ site: string }>(
+      "select public.pageforge_allocate(gen_random_uuid(),'template',$1,$2) site",
+      [
+        { handle: null, key, selection: {}, site: null },
+        { pages: template.pages, settings: template.settings },
+      ],
+    )
+  ).rows[0]!.site;
+  const asset = (
+    await db.query<{ asset: string }>(
+      "select public.pageforge_upload_asset($1,'Sample',$2) asset",
+      [target, motionPng],
+    )
+  ).rows[0]!.asset;
+  const pages = template.pages.map((entry) => ({
+    id: entry.id,
+    source: starter.pages.find(({ slug }) => slug === entry.slug)!,
+  }));
+  const assets = new Map(
+    pages.flatMap(({ source }) => designArtwork(source.design!)).map((art) => [art.id, asset]),
+  );
+  const pageIds = new Map(pages.map(({ id: pageId, source }) => [source.id, pageId]));
+  const revision = async (pageId: string) =>
+    (
+      await db.query<{ revision: number }>("select revision from public.site_pages where id=$1", [
+        pageId,
+      ])
+    ).rows[0]!.revision;
+  const designs = await Promise.all(
+    pages.map(async ({ id: pageId, source }) => ({
+      pageId,
+      // A new copy every time, as a retried request makes new section IDs.
+      record: () =>
+        pageForgeBuilderRecordSchema.parse({
+          kind: "page",
+          page: instantiateStarterDesign(source.design!, { assets, pageIds }),
+          schemaVersion: 1,
+        }),
+      revision: await revision(pageId),
+      title: source.design!.document.title,
+    })),
+  );
+  const saveSample = (design: (typeof designs)[number], record: unknown = design.record()) =>
+    db.query("select public.pageforge_save_starter_design($1,$2,$3,$4)", [
+      target,
+      design.pageId,
+      design.revision,
+      JSON.stringify(record),
+    ]);
+  const review = async () => {
+    const { rows } = await db.query<{ review: unknown }>(
+      "select public.pageforge_release_review($1) review",
+      [target],
+    );
+    return pageForgeReviewSchema.parse(rows[0]?.review);
+  };
+  const publishAll = async () => {
+    for (const { pageId } of designs)
+      await db.query("select public.pageforge_set_page_audience($1,$2,'public',$3)", [
+        target,
+        pageId,
+        (await review()).token,
+      ]);
+  };
+  const read = async (pageId: string) => {
+    const { rows } = await db.query<{ saved: unknown }>(
+      "select public.pageforge_read_builder_record($1,$2,'page') saved",
+      [target, pageId],
+    );
+    const snapshot = pageForgeBuilderSnapshotSchema.nullable().parse(rows[0]?.saved);
+    return snapshot?.record.kind === "page" ? snapshot : null;
+  };
+  const save = async (pageId: string, record: unknown, expected: number, base: number) =>
+    db.query("select public.pageforge_save_builder_record($1,$2,$3,$4,$5)", [
+      target,
+      pageId,
+      expected,
+      base,
+      JSON.stringify(record),
+    ]);
+  /** Rows of the private table, read past its revoked access. */
+  const tracked = async () => {
+    await db.exec("reset role");
+    const { rows } = await db.query<{ page_id: string; section_id: string; original: unknown }>(
+      "select page_id,section_id,original from private.pageforge_design_samples order by page_id,section_id",
+    );
+    await db.exec("set role authenticated");
+    return rows;
+  };
+  const setFooter = async (footer: string) => {
+    await db.exec("reset role");
+    await db.query(
+      "update public.sites set settings=jsonb_set(settings,'{footer}',to_jsonb($2::text)) where id=$1",
+      [target, footer],
+    );
+    await db.exec("set role authenticated");
+  };
+  return {
+    designs,
+    publishAll,
+    read,
+    review,
+    save,
+    saveSample,
+    setFooter,
+    site: target,
+    template,
+    tracked,
+  };
+}
+
+/** Sections with words of their own. A row that is only a picture has an empty one on top. */
+function writtenSections(record: ReturnType<typeof pageForgeBuilderRecordSchema.parse>) {
+  if (record.kind !== "page") throw new Error("Missing page");
+  return record.page.sections.filter(
+    ({ document }) =>
+      document.kind !== "composition" ||
+      Boolean(document.content.length || document.cover || document.header || document.footer),
+  );
+}
+
+/** The same page after its owner changed every section. */
+function rewriteSections(record: ReturnType<typeof pageForgeBuilderRecordSchema.parse>) {
+  if (record.kind !== "page") throw new Error("Missing page");
+  const rewritten = structuredClone(record);
+  for (const { document } of rewritten.page.sections)
+    if (document.kind === "composition") document.name = "Rewritten";
+    else if (document.kind === "text") document.body = "Our own words";
+  return rewritten;
+}
+
+describe("Sample content warnings", () => {
+  it.each(pageForgeFinishedStarters)(
+    "warns about every page of an unedited $id design and its footer",
+    async (starter) => {
+      const db = await seed();
+      try {
+        const { designs, publishAll, review, saveSample } = await simpleSite(db, starter);
+        const expected: string[] = [];
+        for (const design of designs) {
+          const record = design.record();
+          await saveSample(design, record);
+          expected.push(...writtenSections(record).map(() => design.title));
+        }
+        await publishAll();
+        const result = await review();
+        expect(result.samples.toSorted()).toEqual(expected.toSorted());
+        expect(result.sampleFooter).toBe(true);
+      } finally {
+        await db.close();
+      }
+    },
+    30000,
+  );
+
+  it("clears the warning of each edited section and keeps the rest", async () => {
+    const db = await seed();
+    try {
+      const { designs, publishAll, read, review, save, saveSample } = await simpleSite(db);
+      for (const design of designs) await saveSample(design);
+      await publishAll();
+      const before = await review();
+      const [home, menu] = designs;
+      if (!home || !menu) throw new Error("Missing pages");
+      const saved = await read(home.pageId);
+      if (saved?.record.kind !== "page") throw new Error("Missing design");
+
+      // Opening and saving without a change is not an edit.
+      await save(home.pageId, saved.record, saved.revision, home.revision);
+      expect((await review()).samples).toEqual(before.samples);
+
+      const record = structuredClone(saved.record);
+      const written = record.page.sections.find(
+        ({ document }) => document.kind === "composition" && document.header?.title,
+      );
+      if (written?.document.kind !== "composition" || !written.document.header)
+        throw new Error("Missing heading");
+      written.document.header.title = "Our own words";
+      await save(home.pageId, record, saved.revision + 1, home.revision);
+      const after = await review();
+      expect(after.samples).toHaveLength(before.samples.length - 1);
+      expect(after.token).not.toBe(before.token);
+
+      const other = await read(menu.pageId);
+      if (other?.record.kind !== "page") throw new Error("Missing design");
+      await save(menu.pageId, rewriteSections(other.record), other.revision, menu.revision);
+      expect((await review()).samples).not.toContain(menu.title);
+      expect((await review()).samples).toContain(home.title);
+    } finally {
+      await db.close();
+    }
+  });
+
+  it("warns about a sample footer until it is edited or cleared", async () => {
+    const db = await seed();
+    try {
+      const { review, setFooter } = await simpleSite(db);
+      expect((await review()).sampleFooter).toBe(true);
+      await setFooter("Our own address · Open daily");
+      expect((await review()).sampleFooter).toBe(false);
+      await setFooter("");
+      expect((await review()).sampleFooter).toBe(false);
+      for (const { footer } of pageForgeStarters) {
+        if (!footer) continue;
+        // A new or changed starter footer also has to be listed in a migration.
+        await setFooter(footer);
+        expect((await review()).sampleFooter, footer).toBe(true);
+      }
+    } finally {
+      await db.close();
+    }
+  });
+
+  it("keeps the design and its recorded sample when a request is retried", async () => {
+    const db = await seed();
+    try {
+      const { designs, read, save, saveSample, tracked } = await simpleSite(db);
+      const home = designs[0]!;
+      await saveSample(home);
+      const rows = await tracked();
+      expect(rows.length).toBeGreaterThan(0);
+      await expect(saveSample(home)).rejects.toMatchObject({ code: "40001" });
+      expect(await tracked()).toEqual(rows);
+
+      const saved = await read(home.pageId);
+      await save(home.pageId, saved?.record, 1, home.revision);
+      await expect(saveSample(home)).rejects.toMatchObject({ code: "40001" });
+      expect(await tracked()).toEqual(rows);
+      expect(await read(home.pageId)).toMatchObject({ record: saved?.record, revision: 2 });
+    } finally {
+      await db.close();
+    }
+  });
+
+  it("still warns about the site's own sections when no design was stored", async () => {
+    const db = await seed();
+    try {
+      const { designs, publishAll, review } = await simpleSite(db);
+      await publishAll();
+      const { samples } = await review();
+      for (const { title } of designs) expect(samples).toContain(title);
+    } finally {
+      await db.close();
+    }
+  });
+
+  it("refuses another owner and direct access to the recorded samples", async () => {
+    const db = await seed();
+    try {
+      const { designs, saveSample, tracked } = await simpleSite(db);
+      const home = designs[0]!;
+      await db.exec(`set request.jwt.claim.sub='${other}'`);
+      await expect(saveSample(home)).rejects.toMatchObject({ code: "P0002" });
+      await db.exec("set role anon; set request.jwt.claim.sub=''");
+      await expect(saveSample(home)).rejects.toMatchObject({ code: "42501" });
+      await db.exec(`set role authenticated; set request.jwt.claim.sub='${owner}'`);
+      expect(await tracked()).toEqual([]);
+      for (const statement of [
+        "select * from private.pageforge_design_samples",
+        "delete from private.pageforge_design_samples",
+      ])
+        await expect(db.query(statement)).rejects.toMatchObject({ code: "42501" });
+      await db.exec("reset role");
+      const { rows } = await db.query(
+        "select relrowsecurity from pg_class where oid='private.pageforge_design_samples'::regclass",
+      );
+      expect(rows).toEqual([{ relrowsecurity: true }]);
+    } finally {
+      await db.close();
+    }
+  });
 });

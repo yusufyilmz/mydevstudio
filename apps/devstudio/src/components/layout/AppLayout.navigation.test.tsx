@@ -107,23 +107,4 @@ describe("AppLayout", () => {
     rerender(shell());
     expect(screen.getByTestId("page-providers").textContent).toBe("light");
   });
-
-  it("keeps embedded preview defaults and omits the site navigator", () => {
-    const shell = () => (
-      <AppLayout
-        appearance={{ accent: "violet", defaultTheme: "dark" }}
-        defaultMode="light"
-        documentLanguage="en"
-        embed
-      >
-        <div data-content />
-      </AppLayout>
-    );
-    pathname.mockReturnValue("/ada");
-    const { rerender } = render(shell());
-    pathname.mockReturnValue("/studio");
-    rerender(shell());
-    expect(screen.getByTestId("page-providers").textContent).toBe("light");
-    expect(screen.getByTestId("document-shell").dataset.navigator).toBe("false");
-  });
 });

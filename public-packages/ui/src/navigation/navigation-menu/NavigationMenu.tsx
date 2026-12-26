@@ -28,6 +28,8 @@ export function NavigationMenu({
     <NavigationMenuPrimitive.Root
       className={cn(
         "relative flex w-fit max-w-full items-center justify-start max-lg:w-full",
+        // Radix positions inline panels against its wrapper around the list, which hugs the triggers.
+        !viewport && "max-lg:[&>div]:w-full",
         className,
       )}
       data-slot="navigation-menu"

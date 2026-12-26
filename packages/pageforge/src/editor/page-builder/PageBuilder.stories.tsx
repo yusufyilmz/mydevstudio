@@ -510,7 +510,8 @@ export const NewerSavedDraft: StoryObj<typeof meta> = {
   play: async ({ args, canvasElement, userEvent }) => {
     const body = within(canvasElement.ownerDocument.body);
     const dialog = await body.findByRole("dialog", { name: "Review newer revision" });
-    await expect(within(dialog).getByText("Private events")).toBeVisible();
+    // The dialog fades in.
+    await waitFor(() => expect(within(dialog).getByText("Private events")).toBeVisible());
     await userEvent.click(within(dialog).getByRole("button", { name: "Discard recovery" }));
     await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
     await expect(args.save).not.toHaveBeenCalled();
@@ -529,8 +530,8 @@ export const LinkedTemplateSections: StoryObj<typeof meta> = {
     await userEvent.click(dialog.getByRole("checkbox", { name: "Contact Alex" }));
     await expect(dialog.getByRole("alert")).toHaveTextContent("Contact Alex");
     await expect(apply).toBeDisabled();
-    await userEvent.click(dialog.getByRole("checkbox", { name: "Contact" }));
-    await userEvent.click(dialog.getByRole("checkbox", { name: "Projects" }));
+    await userEvent.click(dialog.getByRole("checkbox", { name: "Say hello" }));
+    await userEvent.click(dialog.getByRole("checkbox", { name: "Selected work" }));
     await userEvent.click(apply);
     await expect(await canvas.findByRole("link", { name: "Contact Alex" })).toHaveAttribute(
       "href",
@@ -595,10 +596,10 @@ export const LayoutProposal: StoryObj<typeof meta> = {
     snapshot: savedLayout,
   },
   play: async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Suggest layout" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Ask AI about this page" }));
     const modal = within(
       await within(canvasElement.ownerDocument.body).findByRole("dialog", {
-        name: "Suggest layout",
+        name: "Ask AI about this page",
       }),
     );
     await userEvent.type(

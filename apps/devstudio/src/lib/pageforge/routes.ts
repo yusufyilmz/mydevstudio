@@ -6,6 +6,9 @@ export const audiencePath = (siteId: string, pageId: string) =>
 export const previewPath = (siteId: string, pageId: string) =>
   `${pagePath(siteId, pageId)}/preview`;
 export const newSitePath = `${sitesPath}/new`;
+/** The simple editor's setup screen for one design. */
+export const starterSetupPath = (starter: string) =>
+  `${sitesPath}/templates?starter=${starter}&editor=simple`;
 export const newPagePath = (siteId: string) => `${sitePath(siteId)}/pages/new`;
 
 export const siteAppsPath = (siteId: string) => `${sitePath(siteId)}/apps`;

@@ -56,7 +56,7 @@ const library = [
   { design: brightlineHome, key: "services", row: 1 },
   { design: oliveEmberHome, key: "photo", photos: true, row: 3 },
   { design: alexRiveraHome, key: "projects", photos: true, row: 1 },
-  { design: oliveEmberMenu, key: "menu", row: 1 },
+  { design: oliveEmberMenu, key: "menu", row: 1, spaced: true },
   { design: brightlineHome, key: "steps", row: 2 },
   { design: alexRiveraHome, key: "timeline", row: 2 },
   { design: oliveEmberHome, key: "visit", row: 4 },
@@ -81,6 +81,21 @@ function oneRow(page: Page, index: number): Page {
     document: { groups: [group], schemaVersion: 2, title: page.document.title },
     sections: page.sections.filter(({ id }) => ids.includes(id)),
   };
+}
+
+/** A row without a title relies on the title above it for space. */
+function withSpace(page: Page): Page {
+  const groups = page.document.groups.map((group) => ({
+    ...group,
+    slots: group.slots.map((slot) => ({
+      ...slot,
+      placements: slot.placements.map((item) => ({
+        ...item,
+        presentation: { ...item.presentation, padding: "normal" as const },
+      })),
+    })),
+  }));
+  return { ...page, document: { ...page.document, groups } };
 }
 
 /** Sections come from other pages, so their buttons need a place that exists on this site. */
@@ -143,7 +158,8 @@ export function readySections({
   const anchor = anchors.includes(formAnchor) ? undefined : formAnchor;
   return library.flatMap(({ design, key, row, ...entry }) => {
     if ("photos" in entry && !photos.length) return [];
-    const linked = relink(oneRow(design(), row), destination, anchor);
+    const single = oneRow(design(), row);
+    const linked = relink("spaced" in entry ? withSpace(single) : single, destination, anchor);
     const copy = instantiateStarterDesign(linked, {
       assets: pictures,
       pageIds: new Map([[homePageId, homePageId]]),

@@ -163,7 +163,7 @@ function Review({ context, close }: { context: Props; close: () => void }) {
         {review ? (
           <div aria-live="polite" className="grid gap-sm">
             <p>{review.summary}</p>
-            {!page.document.groups.length && <p>{labels.sample}</p>}
+            {review.after.sections.length > review.before.sections.length && <p>{labels.sample}</p>}
             {review.missingFacts.length > 0 && (
               <ul className="list-inside list-disc">
                 {review.missingFacts.map((fact) => (

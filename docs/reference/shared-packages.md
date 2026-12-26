@@ -61,7 +61,7 @@ Use the [UI package guide](../../public-packages/ui/README.md) for installation,
 
 ## Theme in another app
 
-`@mystudio/ui/theme/provider` owns the theme provider, the theme store and applying the theme. The host passes:
+`@mystudio/ui/theme/providers` owns the theme provider, the theme store and applying the theme. The host passes:
 
 - a storage key and version to `createThemeStore`;
 - the default mode, theme and pointer effects, and `resetMode`, to `ThemeProvider`;

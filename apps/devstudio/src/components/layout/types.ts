@@ -19,8 +19,6 @@ export type PageShellOptions = {
   defaultTheme?: InterfaceTheme;
   defaultMode?: AppearanceMode;
   documentLanguage: string;
-  /** Storybook and other hosts that already own `html` and `body`. */
-  embed?: boolean;
   /** App interface locale, independent of the document language. */
   locale?: Locale;
   portfolioTheme?: PortfolioTheme;

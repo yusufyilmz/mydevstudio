@@ -14,12 +14,38 @@ describe("Media", () => {
     );
     expect(container.firstElementChild?.className).toBe("relative overflow-hidden");
     const image = screen.getByRole("img");
-    expect(image.getAttribute("loading")).toBe("eager");
+    expect(image.getAttribute("loading")).not.toBe("lazy");
     expect(image.getAttribute("fetchpriority")).toBe("high");
     expect(image.className).toContain("max-w-none");
     expect(image.parentElement?.className).not.toMatch(/rounded|ring|aspect-/);
     fireEvent.error(image);
     expect(screen.getByRole("status").textContent).toContain("Clock");
+  });
+
+  it("preloads only priority images, without a referrer", () => {
+    render(<Media imageUrl="/preloaded.jpg" priority title="Clock" />);
+    render(<Media imageUrl="/deferred.jpg" title="Lamp" />);
+    const preload = document.head.querySelector('link[rel="preload"][href="/preloaded.jpg"]');
+    expect(preload?.getAttribute("fetchpriority")).toBe("high");
+    expect(preload?.getAttribute("referrerpolicy")).toBe("no-referrer");
+    expect(document.head.querySelector('link[href="/deferred.jpg"]')).toBeNull();
+  });
+
+  it("loads the caller's URL directly unless sizes is set", () => {
+    render(<Media imageUrl="/photo.jpg" title="Clock" />);
+    const image = screen.getByRole("img");
+    expect(new URL(image.getAttribute("src") ?? "", document.baseURI).pathname).toBe("/photo.jpg");
+    expect(image.hasAttribute("srcset")).toBe(false);
+  });
+
+  it("offers and preloads resized images when sizes is set", () => {
+    render(<Media imageUrl="/hero.jpg" priority sizes="100vw" title="Clock" />);
+    const image = screen.getByRole("img");
+    const srcSet = image.getAttribute("srcset");
+    expect(image.getAttribute("sizes")).toBe("100vw");
+    expect(srcSet).toMatch(/url=%2Fhero\.jpg&w=640&q=\d+ 640w/);
+    const preload = document.head.querySelector('link[rel="preload"][imagesizes="100vw"]');
+    expect(preload?.getAttribute("imagesrcset")).toBe(srcSet);
   });
 
   it("keeps non-priority cards lazy", () => {
@@ -63,7 +89,7 @@ describe("Media", () => {
     expect(screen.getByRole("link", { name: "View a portfolio" }).getAttribute("href")).toBe(
       "/portfolio",
     );
-    expect(screen.getByRole("status").textContent).toContain("Image unavailable");
+    expect(screen.getByRole("status").textContent).toBe("Media unavailableOrbit artwork");
   });
 
   it("omits unsafe preview links while preserving the original caption", () => {
@@ -104,7 +130,7 @@ describe("Media", () => {
 
     fireEvent.error(container.querySelector("img") as HTMLImageElement);
 
-    expect(screen.getByRole("status").textContent).toContain("Image unavailable");
+    expect(screen.getByRole("status").textContent).toBe("Media unavailableRidgeline portfolio");
     expect(container.querySelector("img")).toBeNull();
   });
 
@@ -117,6 +143,46 @@ describe("Media", () => {
 
     expect(container.querySelector("iframe")?.getAttribute("src")).toBe(
       "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    );
+  });
+
+  it("translates the unavailable message", () => {
+    render(<Media imageUrl="/missing.jpg" title="Saat" unavailableLabel="Görsel yüklenemedi" />);
+    fireEvent.error(screen.getByRole("img"));
+    expect(screen.getByRole("status").textContent).toBe("Görsel yüklenemediSaat");
+  });
+
+  it("stays silent when a decorative image fails", () => {
+    const { container } = render(<Media imageUrl="/missing.jpg" presentation="cover" title="" />);
+    fireEvent.error(container.querySelector("img") as HTMLImageElement);
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("plays same-origin videos with same-origin captions", () => {
+    const { container } = render(
+      <Media captionsUrl="/tour.vtt" title="Tour" videoUrl="/tour.mp4" />,
+    );
+    expect(container.querySelector("video source")?.getAttribute("src")).toBe("/tour.mp4");
+    expect(container.querySelector("track")?.getAttribute("src")).toBe("/tour.vtt");
+  });
+
+  it("rejects protocol-relative videos", () => {
+    const { container } = render(<Media title="Tour" videoUrl="//example.test/tour.mp4" />);
+    expect(container.querySelector("video")).toBeNull();
+  });
+
+  it("keeps keyboard focus when the YouTube player opens and closes", () => {
+    render(<Media title="Example video" youtubeId="dQw4w9WgXcQ" />);
+    const load = screen.getByRole("button", { name: "Load YouTube video: Example video" });
+    expect(document.activeElement).toBe(document.body);
+    load.focus();
+    fireEvent.click(load);
+    const unload = screen.getByRole("button", { name: "Unload video" });
+    expect(document.activeElement).toBe(unload);
+    fireEvent.click(unload);
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Load YouTube video: Example video" }),
     );
   });
 

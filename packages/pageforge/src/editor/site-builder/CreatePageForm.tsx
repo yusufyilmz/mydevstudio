@@ -248,7 +248,10 @@ export function CreatePageForm({
   requestId,
   siteTitle,
   settings,
+  simpleEditor = false,
 }: {
+  /** Opens the new page in the simple editor. */
+  simpleEditor?: boolean;
   action: (previous: State, form: FormData) => Promise<State>;
   back: string;
   locale: Locale;
@@ -294,6 +297,7 @@ export function CreatePageForm({
       <div className="grid min-w-0 items-start gap-lg lg:grid-cols-[minmax(19rem,24rem)_minmax(0,1fr)]">
         <form action={submit} className="grid min-w-0 gap-md">
           <input name="requestId" type="hidden" value={requestId} />
+          {simpleEditor && <input name="editor" type="hidden" value="simple" />}
           <input name="layout" type="hidden" value={layout} />
           {sections.map((key) => (
             <input key={key} name="section" type="hidden" value={key} />

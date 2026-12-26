@@ -40,6 +40,7 @@ import { BuilderHeader } from "./BuilderHeader";
 import { BuilderNotices } from "./BuilderNotices";
 import { blockCanvasTools, pageCanvasTools } from "./canvas-tools";
 import { clickedSection } from "./clicked-section";
+import { NewSiteFacts } from "./NewSiteFacts";
 import { type Edit, editorMode } from "./opened-section";
 import { PageLayoutReview } from "./PageLayoutReview";
 import { PagePanels, type Panel, type Update } from "./PagePanels";
@@ -47,6 +48,7 @@ import type { Presets } from "./PrivatePresets";
 import { ReadySections } from "./ReadySections";
 import { RecoveryReview, SaveConflict, type SavedDesign } from "./SaveConflict";
 import { SimpleEditor, type SimpleTab } from "./SimpleEditor";
+import type { DescribePhoto } from "./SimplePhotoText";
 import { useAutosave } from "./useAutosave";
 import { useDraftGuard } from "./useDraftGuard";
 import { useInlineEditing } from "./useInlineEditing";
@@ -59,6 +61,7 @@ export type PageBuilderProps = {
   recoveryOwner?: string;
   presets?: Presets;
   pageAssistant?: PageLayoutAssistant;
+  describePhoto?: DescribePhoto;
   sectionAssistant?: SectionAssistant;
   /** The new one-screen editor. Off unless the host turns it on. */
   simpleEditor?: boolean;
@@ -118,6 +121,7 @@ function PageSession({
   recoveryOwner,
   sectionAssistant,
   pageAssistant,
+  describePhoto,
   simpleEditor = false,
   initial,
   snapshot,
@@ -613,6 +617,7 @@ function PageSession({
           toggle={() => setFull(!full)}
         />
       </BuilderHeader>
+      {simpleEditor && <NewSiteFacts pageId={pageId} />}
       <BuilderNotices
         firstSave={!revision}
         keep={stale ? keepOverChangedSource : undefined}
@@ -684,9 +689,11 @@ function PageSession({
         ) : (
           <SimpleEditor
             add={() => setChoosing(true)}
+            assetUrl={assetUrl}
             assistant={sectionAssistant}
             busy={busy}
             change={change}
+            describePhoto={describePhoto}
             more={() => setAdvanced(true)}
             open={selectSection}
             page={page}

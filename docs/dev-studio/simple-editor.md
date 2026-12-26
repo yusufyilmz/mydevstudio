@@ -24,10 +24,11 @@ Editor paths start at [`packages/pageforge/src/editor/page-builder`](../../packa
 
 | Part | Source |
 | --- | --- |
-| Switch in the page address | [`page.tsx`](../../apps/devstudio/src/app/studio/sites/[siteId]/pages/[pageId]/page.tsx) passes `simpleEditor` |
+| Switch in the page address | [`page.tsx`](../../apps/devstudio/src/app/(studio-internal)/studio/sites/[siteId]/pages/[pageId]/page.tsx) passes `simpleEditor` |
 | State, undo and saving for both editors | [`PageBuilder.tsx`](../../packages/pageforge/src/editor/page-builder/PageBuilder.tsx) |
 | Differences between the two editors | `editorMode` in [`opened-section.ts`](../../packages/pageforge/src/editor/page-builder/opened-section.ts) |
 | Section list and short panel | [`SimpleEditor.tsx`](../../packages/pageforge/src/editor/page-builder/SimpleEditor.tsx), `SimpleSections.tsx`, `SimpleSectionPanel.tsx` |
+| Add section window with large previews | [`ReadySections.tsx`](../../packages/pageforge/src/editor/page-builder/ReadySections.tsx), rows from [`ready-sections.ts`](../../packages/pageforge/src/catalog/sections/ready-sections.ts) |
 | Finding the text and photos on the page | [`inline-editing.ts`](../../packages/pageforge/src/editor/page-builder/inline-editing.ts) |
 | Opening the text box or photo picker | [`useInlineEditing.tsx`](../../packages/pageforge/src/editor/page-builder/useInlineEditing.tsx) |
 | Which fields can change, with limits and commands | [`copy-fields.ts`](../../packages/pageforge/src/document/sections/copy-fields.ts), [`image-fields.ts`](../../packages/pageforge/src/document/sections/image-fields.ts) |
@@ -36,6 +37,8 @@ Editor paths start at [`packages/pageforge/src/editor/page-builder`](../../packa
 ## How it behaves
 
 **Clicking text or a photo.** The renderer knows nothing about editing. After each render the editor compares the visible text and image addresses with the section's fields, then marks the matches. A click or Enter opens a small box for that field. The change runs as a section command, so it is validated and is one undo step.
+
+**Adding a section.** Add section shows finished rows from the restaurant, portfolio and services starters. The page renderer draws them at reading size in the site's own theme and photos, so the owner gets exactly what they see. The row goes below the selected section, or last, as one undo step. Buttons point to the page's form, or to the home page when it has none. Photo rows need at least one photo on the site. All sections and templates opens the full catalog. The sample text is English in both languages.
 
 **Saving.** A draft saves two seconds after the last change. Autosave waits when:
 
@@ -52,6 +55,7 @@ Every save sends the current revision. A newer version opens the conflict dialog
 - Tabs, summaries and controls that open something keep their own click.
 - When you add a text or photo field to a section, add it to `copy-fields.ts` or `image-fields.ts`. Otherwise it cannot be clicked.
 - Keep every detailed setting reachable through More options.
+- Offer only finished starters on the simple Create site screen. A starter is finished when it has a look and a design for every page (`pageForgeFinishedStarters`). The detailed gallery keeps all starters.
 - Write interface text in English and Turkish.
 
 ## Product decisions
