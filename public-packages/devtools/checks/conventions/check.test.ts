@@ -27,6 +27,9 @@ describe("conventions", () => {
     for (const file of [
       "src/app/[locale]/(shop)/[...rest]/page.tsx",
       "src/app/[locale]/@header/default.tsx",
+      "src/app/[locale]/@auth/(.)sign-in/page.tsx",
+      "src/app/feed/@modal/(..)(..)photo/page.tsx",
+      "src/app/feed/@modal/(...)photo/page.tsx",
       "src/app/events/calendar.ics/route.ts",
     ])
       expect(checkFile(file, files, file.endsWith("x"))).toEqual([]);

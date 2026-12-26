@@ -88,8 +88,12 @@ export function checkFile(
   // A Next.js app lives in apps/<name>/src/app or, in a single-app repository, in src/app.
   const app = parts[depth] === "app" && (parts[0] === "apps" || depth === 1);
   for (const folder of parts.slice(depth, -1)) {
+    // Includes Next.js intercepting folders, such as (.)sign-in and (..)(..)photo.
     const routeSegment =
-      app && /^(?:\[.*\]|\(.*\)|@.+|_.*|[a-z0-9-]+(?:\.[a-z0-9-]+)+)$/.test(folder);
+      app &&
+      /^(?:\[.*\]|\(.*\)|(?:\(\.{1,3}\))+[a-z0-9-]+|@.+|_.*|[a-z0-9-]+(?:\.[a-z0-9-]+)+)$/.test(
+        folder,
+      );
     if (!kebab.test(folder) && !support.test(folder) && !routeSegment) {
       add("directory-naming", `Use kebab-case for folder: ${folder}`);
     }
